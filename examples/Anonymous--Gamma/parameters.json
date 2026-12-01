@@ -91,10 +91,10 @@
     },
     "rail_buttons": {
         "angular_position": 0.0,
-        "distance": 1.4360000000000004,
-        "lower_position": 3.4889900000000003,
+        "distance": 0.746,
+        "lower_position": 2.04399,
         "name": "Launch Rail Pin 1",
-        "upper_position": 2.05299
+        "upper_position": 1.29799
     },
     "rocket": {
         "center_of_mass_without_propellant": 1.4557,

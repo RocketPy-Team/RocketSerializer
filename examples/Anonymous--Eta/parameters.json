@@ -73,10 +73,10 @@
     },
     "rail_buttons": {
         "angular_position": 0.0,
-        "distance": 1.5035000000000003,
-        "lower_position": 2.9560000000000004,
+        "distance": 1.2125000000000004,
+        "lower_position": 1.9690000000000003,
         "name": "Launch lug",
-        "upper_position": 1.4525000000000001
+        "upper_position": 0.7565
     },
     "rocket": {
         "center_of_mass_without_propellant": 1.458,
@@ -110,7 +110,7 @@
             "cant_angle": 0.0,
             "name": "Trapezoidal fin set",
             "number": 3,
-            "position": 4.0120000000000005,
+            "position": 2.4930000000000003,
             "root_chord": 0.23,
             "section": "rounded",
             "span": 0.185,

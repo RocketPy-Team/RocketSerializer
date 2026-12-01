@@ -73,10 +73,10 @@
     },
     "rail_buttons": {
         "angular_position": 0.0,
-        "distance": 1.5,
-        "lower_position": 3.7849999999999997,
+        "distance": 1.205,
+        "lower_position": 3.465,
         "name": "Rail Button",
-        "upper_position": 2.2849999999999997
+        "upper_position": 2.26
     },
     "rocket": {
         "center_of_mass_without_propellant": 1.991,
@@ -118,7 +118,7 @@
             "cant_angle": 0.0,
             "name": "Trapezoidal fin set",
             "number": 4,
-            "position": 3.2449999999999997,
+            "position": 3.195,
             "root_chord": 0.26999999999999996,
             "section": "airfoil",
             "span": 0.1400000000000001,

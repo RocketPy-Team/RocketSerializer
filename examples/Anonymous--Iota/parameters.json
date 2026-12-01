@@ -73,10 +73,10 @@
     },
     "rail_buttons": {
         "angular_position": 45.0,
-        "distance": 0.75,
-        "lower_position": 1.85,
+        "distance": 0.7200000000000002,
+        "lower_position": 1.7200000000000002,
         "name": "Launch lug",
-        "upper_position": 1.1
+        "upper_position": 1.0
     },
     "rocket": {
         "center_of_mass_without_propellant": 1.108,
