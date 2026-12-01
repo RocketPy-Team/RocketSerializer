@@ -73,10 +73,10 @@
     },
     "rail_buttons": {
         "angular_position": 45.0,
-        "distance": 1.3050000000000006,
-        "lower_position": 3.49,
+        "distance": 0.8000000000000003,
+        "lower_position": 2.95,
         "name": "S.4.3 Launch lug",
-        "upper_position": 2.1849999999999996
+        "upper_position": 2.15
     },
     "rocket": {
         "center_of_mass_without_propellant": 1.7723,
@@ -118,7 +118,7 @@
             "cant_angle": 0.0,
             "name": "S.5.2 Fins",
             "number": 4,
-            "position": 2.9699999999999998,
+            "position": 2.8,
             "root_chord": 0.37,
             "section": "airfoil",
             "span": 0.095,
