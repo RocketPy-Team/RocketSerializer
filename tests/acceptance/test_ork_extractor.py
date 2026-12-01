@@ -54,6 +54,9 @@ def test_ork_extractor(expected_results_file, fixture, request):
     if not math.isnan(inertia[0]):
         assert inertia[2] < inertia[0]
 
+    # the rocket mass already includes the motor casing
+    assert settings["motors"]["dry_mass"] == expected_results["motors"]["dry_mass"]
+
     # remove sensitive keys
     settings, expected_results = remove_sensitive_keys(settings, expected_results)
 
