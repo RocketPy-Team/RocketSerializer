@@ -58,6 +58,26 @@ def test_ork_extractor(expected_results_file, fixture, request):
     settings, expected_results = remove_sensitive_keys(settings, expected_results)
 
 
+def test_positions_match_openrocket(settings_and_locations):
+    settings, locations = settings_and_locations
+
+    for fins, fin_type in [
+        ("trapezoidal_fins", "TrapezoidFinSet"),
+        ("elliptical_fins", "EllipticalFinSet"),
+    ]:
+        for fin in settings[fins].values():
+            assert any(
+                fin["position"] == pytest.approx(x, abs=1e-6)
+                for x in locations[fin_type]
+            )
+
+    buttons = locations.get("LaunchLug", []) + locations.get("RailButton", [])
+    for key in ["upper_position", "lower_position"]:
+        if key in settings["rail_buttons"]:
+            position = settings["rail_buttons"][key]
+            assert any(position == pytest.approx(x, abs=1e-6) for x in buttons)
+
+
 def remove_sensitive_keys(settings, expected):
     """Remove sensitive keys from the settings and expected_results dicts. This
     is important to avoid problems with the paths to the files that are saved

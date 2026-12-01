@@ -78,6 +78,13 @@ def process_elements_position(
     )
     unique_id = hash(frozenset(element.items()))
     elements[unique_id] = element
+
+    # The children of a rocket or stage are stacked one after the other. All the
+    # others are placed relative to the front of their own parent.
+    children_are_stacked = element["type"] in ["Rocket", "Stage", "AxialStage"]
+    if not children_are_stacked:
+        top_position = element["position"]
+
     i = 0
 
     while True:
@@ -93,7 +100,8 @@ def process_elements_position(
             elements.update(new_elements)
             logger.info("Child '%s' processed", child.getName())
 
-            top_position += child.getLength()
+            if children_are_stacked:
+                top_position += child.getLength()
 
             i += 1
             logger.info("Moving to the next child")
