@@ -121,7 +121,7 @@
             "cant_angle": 0.0,
             "name": "Trapezoidal fin set",
             "number": 3,
-            "position": 1.8140000000000003,
+            "position": 1.015,
             "root_chord": 0.055,
             "section": "airfoil",
             "span": 0.09,

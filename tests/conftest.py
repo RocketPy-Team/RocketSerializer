@@ -51,8 +51,20 @@ def get_settings(ork_path, output_path, ork_document):
     return settings
 
 
+def get_locations(component, locations=None):
+    """Group the component locations calculated by OpenRocket by their type."""
+    locations = {} if locations is None else locations
+    component_type = str(component.getClass().getSimpleName())
+    location = float(component.getComponentLocations()[0].x)
+    locations.setdefault(component_type, []).append(location)
+    for i in range(component.getChildCount()):
+        get_locations(component.getChild(i), locations)
+    return locations
+
+
 # Pre-compute all settings at import time using a single OpenRocket session
 _cached_settings = {}
+_cached_locations = {}
 
 with OpenRocketSession(select_latest_openrocket_jar(ROOT_DIR), "OFF") as session:
     for name, rel_path in EXAMPLES.items():
@@ -61,6 +73,12 @@ with OpenRocketSession(select_latest_openrocket_jar(ROOT_DIR), "OFF") as session
         output_dir = ROOT_DIR / "tests" / "acceptance" / Path(rel_path).name
         ork_doc = session.load_doc(str(ork_filepath))
         _cached_settings[name] = get_settings(ork_filepath, output_dir, ork_doc)
+        _cached_locations[name] = get_locations(ork_doc.getRocket())
+
+
+@pytest.fixture(params=EXAMPLES)
+def settings_and_locations(request):
+    return _cached_settings[request.param], _cached_locations[request.param]
 
 
 # Create fixtures for each example
