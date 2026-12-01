@@ -112,7 +112,7 @@
             "cant_angle": 0.0,
             "name": "Trapezoidal fin set",
             "number": 4,
-            "position": 3.3528000000000002,
+            "position": 3.048,
             "root_chord": 0.15239999999999995,
             "section": "rounded",
             "span": 0.1651,
