@@ -50,7 +50,10 @@ def search_motor(bs, datapoints, data_labels):
     logger.info("Collected motor geometry: motor length and motor radius.")
 
     # get motor mass properties
-    total_propellant_mass, motor_dry_mass, _ = __get_motor_mass(datapoints, data_labels)
+    total_propellant_mass, _, _ = __get_motor_mass(datapoints, data_labels)
+    # The rocket mass, center of mass and inertia are all taken at burnout, so
+    # they already include the motor casing.
+    motor_dry_mass = 0
     center_of_dry_mass = 0
     dry_inertia = (0, 0, 0)  # impossible to retrieve from .ork file
 
