@@ -110,7 +110,7 @@ This code won't work for your rocket if it has any of the following features:
 
 - Your .ork file must be saved in English
 - Your .ork file must be saved with at least 1 simulation data
-- Only a single powered stage is supported (stages that separate after the motor burnout are fine)
+- Only a single powered stage is supported (stages can separate after the motor burnout, but the notebook always flies the complete rocket, so a separation before the apogee gives different results)
 - Only a single motor is supported
 - Only a single nose cone is supported
 

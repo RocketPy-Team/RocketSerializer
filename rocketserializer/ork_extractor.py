@@ -15,6 +15,7 @@ from .components.rocket import search_rocket
 from .components.stages import (
     refuse_more_than_one_powered_stage,
     select_datapoints_before_separation,
+    warn_separation_before_apogee,
 )
 from .components.stored_results import search_stored_results
 from .components.transition import search_transitions
@@ -53,6 +54,7 @@ def ork_extractor(bs, filepath, output_folder, ork):
         In case the rocket has more than one powered stage.
     """
     refuse_more_than_one_powered_stage(bs)
+    warn_separation_before_apogee(bs)
     settings = {}
 
     # Only for the optional sections, the notebook can't be built without the others

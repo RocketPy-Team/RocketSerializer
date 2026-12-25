@@ -14,6 +14,7 @@ from rocketserializer.components.stages import (
     has_burnout_after_separation,
     refuse_more_than_one_powered_stage,
     select_datapoints_before_separation,
+    warn_separation_before_apogee,
 )
 
 # the package exports a function with the same name as the module
@@ -102,6 +103,20 @@ def test_two_powered_stages_that_never_separate_are_refused():
 )
 def test_stages_without_a_motor_in_the_simulation_are_accepted(booster):
     refuse_more_than_one_powered_stage(make_two_stages(**booster))
+
+
+@pytest.mark.parametrize(
+    "event_times, is_warned",
+    [
+        ({"stageseparation": 9, "apogee": 20}, True),
+        ({"stageseparation": 20, "apogee": 20}, False),
+        ({"apogee": 20}, False),
+        ({"stageseparation": 9}, False),
+    ],
+)
+def test_separation_before_the_apogee_is_warned(event_times, is_warned, caplog):
+    warn_separation_before_apogee(make_simulation(**event_times))
+    assert ("before the apogee" in caplog.text) is is_warned
 
 
 def make_stages_with_the_same_name(middle="", bottom="", source=""):
