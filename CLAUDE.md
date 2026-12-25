@@ -67,10 +67,11 @@ programmatically (`standalone_mode=False`) then runs `NotebookBuilder`.
   used where geometry/positions are only available through the OpenRocket API (notably
   `components/open_rocket_wrangler.process_elements_position`).
 
-Every component search is wrapped in a local `_safe_search()` that logs and returns a
-default on failure, so one broken component never aborts the whole extraction. It
-assembles a `settings` dict whose top-level keys are the contract with everything
-downstream: `id`, `environment`, `rocket`, `nosecones`, `trapezoidal_fins`,
+The optional sections (fins, tails, parachutes and rail buttons) are wrapped in a local
+`_safe_search()` that logs and returns `{}` on failure. An error in any other section, or
+in the element positions, aborts the extraction, since the notebook can't be built
+without them. It assembles a `settings` dict whose top-level keys are the contract with
+everything downstream: `id`, `environment`, `rocket`, `nosecones`, `trapezoidal_fins`,
 `elliptical_fins`, `tails`, `parachutes`, `rail_buttons`, `motors`, `flight`,
 `stored_results`.
 

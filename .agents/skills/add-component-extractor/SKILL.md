@@ -22,9 +22,9 @@ Each `components/<thing>.py`:
 ## Wiring it into the pipeline
 In `ork_extractor.py`:
 1. Import your function at the top with the other `from .components.<x> import ...` lines.
-2. Call it through the local `_safe_search(func, default_ret, *args)` wrapper so a failure
-   logs and returns the default instead of aborting the whole extraction. Choose a sensible
-   default (`{}`, `[]`, or a minimal dict) matching the shape callers expect.
+2. If the notebook can be built without it, call it through the local
+   `_safe_search(func, *args)` wrapper, which logs a failure and returns `{}`. Otherwise
+   call it directly, so that a failure aborts the extraction.
 3. Assign the result into `settings["<key>"]`. The top-level keys are a **contract** with
    `nb_builder.py` and the acceptance golden files — don't rename existing keys casually.
 
