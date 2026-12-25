@@ -83,8 +83,7 @@ def process_elements_position(
         ork.getName(),
         ork.getClass().getSimpleName(),
     )
-    unique_id = hash(frozenset(element.items()))
-    elements[unique_id] = element
+    elements[str(ork.getID())] = element
 
     # The children of a rocket or stage are stacked one after the other. All the
     # others are placed relative to the front of their own parent.
@@ -145,7 +144,7 @@ def match_elements(tags, elements, element_type):
     Raises
     ------
     KeyError
-        If there is no element with the type and name of one of the tags.
+        If there are fewer elements than tags with the same type and name.
     """
     elements_by_name = {}
     for element in elements.values():
@@ -155,14 +154,13 @@ def match_elements(tags, elements, element_type):
     matched = []
     names = [getattr(tag.find("name"), "text", "") for tag in tags]
     for idx, name in enumerate(names):
-        if name not in elements_by_name:
+        candidates = elements_by_name.get(name, [])
+        occurrence = names[:idx].count(name)
+        if occurrence >= len(candidates):
             raise KeyError(
                 f"Couldn't find the {element_type} '{name}' in the elements "
                 "dictionary. It is possible that the process_elements_position() "
                 "function got an error."
             )
-        candidates = elements_by_name[name]
-        # identical components in the same position share a single element
-        occurrence = min(names[:idx].count(name), len(candidates) - 1)
         matched.append(candidates[occurrence])
     return matched
