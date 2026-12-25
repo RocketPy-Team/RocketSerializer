@@ -48,8 +48,8 @@ def ork_extractor(bs, filepath, output_folder, ork):
     def _safe_search(func, default_ret, *args, **kwargs):
         try:
             return func(*args, **kwargs)
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            logger.error("Error extracting %s: %s", func.__name__, e, exc_info=True)
+        except Exception:  # pylint: disable=broad-exception-caught
+            logger.exception("Error extracting %s", func.__name__)
             return default_ret
 
     # Initialize some important vectors
