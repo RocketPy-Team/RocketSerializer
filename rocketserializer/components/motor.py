@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from .._helpers import _dict_to_string
+from .stages import search_simulated_motors
 
 logger = logging.getLogger(__name__)
 
@@ -39,10 +40,13 @@ def search_motor(bs, datapoints, data_labels):
     settings = {}
 
     # retrieve motor geometry
-    motormount = bs.find("motormount")
-    if motormount is not None:
-        motor_length = float(getattr(motormount.find("length"), "text", "") or "0")
-        diam = getattr(motormount.find("diameter"), "text", "") or "0"
+    simulated_motors = search_simulated_motors(bs)
+    if len(simulated_motors) > 1:
+        logger.warning("Only a single motor is supported, using the first geometry.")
+    motor = simulated_motors[0] if simulated_motors else bs.find("motor")
+    if motor is not None:
+        motor_length = float(getattr(motor.find("length"), "text", "") or "0")
+        diam = getattr(motor.find("diameter"), "text", "") or "0"
         motor_radius = float(diam) / 2
     else:
         motor_length = 0.0
