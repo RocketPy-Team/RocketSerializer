@@ -4,6 +4,6 @@ lxml
 numpy
 jpype1<1.5
 pyyaml
-rocketpy>=1.1.0
+rocketpy>=1.4.0
 nbformat>=5.2.0
 orhelper>=0.1.3

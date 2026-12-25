@@ -14,7 +14,7 @@ description: Python style, tooling, and testing conventions for this repo — ru
   too-many-locals/arguments, `raise-missing-from`, `fixme`). Don't re-enable them ad hoc.
 - CI (`.github/workflows/linters.yml`) runs `ruff format --check`, `ruff check`, and pylint
   on Python 3.10. Run `make lint` locally first.
-- Supported Python: 3.8–3.12 (`requires-python = ">= 3.8"`). Don't use syntax newer than 3.8.
+- Supported Python: 3.9–3.11 (`requires-python = ">= 3.9"`). Don't use syntax newer than 3.9.
 
 ## Docstrings & logging
 - **NumPy-style docstrings** with `Parameters` / `Returns` / `Raises` sections — match the

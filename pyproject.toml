@@ -12,7 +12,7 @@ packages = { find = { where = ["."], include = ["rocketserializer*"] } }
 name = "rocketserializer"
 version = "0.2.0"
 dynamic = ["dependencies"]
-requires-python = ">= 3.8"
+requires-python = ">= 3.9"
 description = "Easily convert your OpenRocket files into RocketPy simulations."
 readme = "README.md"
 license = {file = "LICENSE.md"}
@@ -37,11 +37,9 @@ keywords = [
     "rocket-simulation",
 ]
 classifiers = [
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
 ]
 
 [project.scripts]
