@@ -59,7 +59,7 @@ Jupyter notebook. Two console scripts are exposed: `ork2json` and `ork2notebook`
   `examples/<name>/parameters.json` golden files. If you intentionally change output,
   regenerate and review those files.
 - Supported inputs only: `.ork` saved in **English**, containing **≥1 run simulation**,
-  with a **single stage, single motor, single nose cone**.
+  with a **single powered stage, single motor, single nose cone**.
 
 ## Conventions
 

@@ -48,5 +48,5 @@ into the generated RocketPy notebook. The builder reads only from `parameters.js
 4. Add unit coverage under `tests/unit/` when practical.
 
 ## Remember the input limitations
-The pipeline assumes a single stage, single motor, and single nose cone, and English-only
-`.ork` files with at least one run simulation. Don't silently break these assumptions.
+The pipeline assumes a single powered stage, single motor, and single nose cone, and
+English-only `.ork` files with at least one run simulation. Don't silently break these assumptions.

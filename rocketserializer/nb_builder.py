@@ -186,7 +186,8 @@ class NotebookBuilder:
         # add a markdown cell
         text = "## Rocket\n"
         text += (
-            "Currently, only single stage rockets are supported by Rocket-Serializer\n"
+            "Currently, only rockets with a single powered stage are supported by "
+            "Rocket-Serializer\n"
         )
         text += (
             "We will start by defining the aerodynamic surfaces, "
