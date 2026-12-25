@@ -1,8 +1,10 @@
 import shutil
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
+from rocketserializer import cli
 from rocketserializer.cli import ork2notebook
 
 EXAMPLES_DIR = Path(__file__).parents[2] / "examples"
@@ -20,3 +22,25 @@ def test_arguments_are_accepted_by_ork2json(tmp_path):
     # ork2json got past its arguments, so it only stops at the missing .jar file
     assert isinstance(result.exception, FileNotFoundError)
     assert "missing.jar" in str(result.exception)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16", "latin-1"])
+def test_notebook_is_built_from_a_json_in_any_encoding(encoding, tmp_path, monkeypatch):
+    golden_file = EXAMPLES_DIR / "ProjetoJupiter--Valetudo--2019" / "parameters.json"
+    parameters = golden_file.read_text(encoding="utf-8")
+    assert not parameters.isascii()
+
+    def fake_ork2json(args, **_kwargs):
+        used_encoding = args[args.index("--encoding") + 1]
+        output = tmp_path / "parameters.json"
+        output.write_text(parameters, encoding=used_encoding)
+
+    monkeypatch.setattr(cli, "ork2json", fake_ork2json)
+    result = CliRunner().invoke(
+        ork2notebook,
+        ["--filepath", str(tmp_path / "rocket.ork"), "--encoding", encoding],
+        catch_exceptions=False,
+    )
+
+    assert result.exit_code == 0
+    assert (tmp_path / "simulation.ipynb").exists()
