@@ -23,18 +23,16 @@ def search_motor(bs, datapoints, data_labels):
         The datapoints from the .ork file.
     data_labels : list
         The labels of the datapoints.
-    time_vector : list
-        The time vector of the simulation.
 
     Returns
     -------
     settings : dict
-        Dictionary with the motor properties. The keys are: "burn_time",
-        "grain_density", "grain_initial_inner_radius", "grain_outer_radius",
+        Dictionary with the motor properties. The keys are: "grain_density",
+        "grain_initial_inner_radius", "grain_outer_radius",
         "grain_initial_height", "nozzle_radius", "throat_radius", "dry_mass",
-        "dry_inertia", "center_of_dry_mass", "grains_center_of_mass_position",
-        "grain_number", "grain_separation", "nozzle_position" and
-        "coordinate_system_orientation".
+        "dry_inertia", "center_of_dry_mass_position",
+        "grains_center_of_mass_position", "grain_number", "grain_separation",
+        "nozzle_position" and "coordinate_system_orientation".
     """
     settings = {}
 
