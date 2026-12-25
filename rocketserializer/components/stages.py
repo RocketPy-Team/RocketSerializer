@@ -39,6 +39,29 @@ def has_burnout_after_separation(bs):
     return any(time > separation_time for time in _get_event_times(bs, "burnout"))
 
 
+def refuse_more_than_one_powered_stage(bs):
+    """Raise an error if the rocket has more than one powered stage.
+
+    Parameters
+    ----------
+    bs : BeautifulSoup
+        BeautifulSoup object of the .ork file.
+
+    Raises
+    ------
+    ValueError
+        In case a motor is still burning after a stage separation.
+    """
+    if has_burnout_after_separation(bs):
+        message = (
+            "The rocket has a motor burning after a stage separation.\n"
+            "RocketSerializer only supports rockets with a single powered stage.\n"
+            "Stages that separate after the motor burnout are fine."
+        )
+        logger.error(message)
+        raise ValueError(message)
+
+
 def select_datapoints_before_separation(bs, datapoints, time_vector):
     """Select the datapoints in which the rocket is still complete. When a stage
     separates it takes its motor along, and that is not propellant being burned.

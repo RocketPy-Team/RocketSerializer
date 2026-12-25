@@ -19,7 +19,6 @@ EXAMPLES = {
     "wert": "examples/WERT--Prometheus--2022",
     "elliptical_fins": "examples/rocket_with_elliptical_fins",
     "alpha": "examples/Anonymous--Alpha",
-    "beta": "examples/Anonymous--Beta",
     "gamma": "examples/Anonymous--Gamma",
     "delta": "examples/Anonymous--Delta",
     "epsilon": "examples/Anonymous--Epsilon",
@@ -112,11 +111,6 @@ def elliptical_fins_settings():
 @pytest.fixture()
 def alpha_settings():
     return _cached_settings["alpha"]
-
-
-@pytest.fixture()
-def beta_settings():
-    return _cached_settings["beta"]
 
 
 @pytest.fixture()

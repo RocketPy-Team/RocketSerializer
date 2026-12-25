@@ -12,7 +12,10 @@ from .components.open_rocket_wrangler import process_elements_position
 from .components.parachute import search_parachutes
 from .components.rail_buttons import search_rail_buttons
 from .components.rocket import search_rocket
-from .components.stages import select_datapoints_before_separation
+from .components.stages import (
+    refuse_more_than_one_powered_stage,
+    select_datapoints_before_separation,
+)
 from .components.stored_results import search_stored_results
 from .components.transition import search_transitions
 
@@ -43,7 +46,13 @@ def ork_extractor(bs, filepath, output_folder, ork):
         keys are: "id", "environment", "rocket", "nosecones", "trapezoidal_fins",
         "tails", "parachutes", "rail_buttons", "motors", "flight" and
         "stored_results".
+
+    Raises
+    ------
+    ValueError
+        In case the rocket has more than one powered stage.
     """
+    refuse_more_than_one_powered_stage(bs)
     settings = {}
 
     # Only for the optional sections, the notebook can't be built without the others

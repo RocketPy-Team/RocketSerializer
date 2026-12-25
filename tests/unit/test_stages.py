@@ -1,11 +1,10 @@
-import shutil
 from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup
-from click.testing import CliRunner
 
-from rocketserializer.cli import ork2json
+from rocketserializer import ork_extractor
+from rocketserializer._helpers import parse_ork_file
 from rocketserializer.components.stages import (
     has_burnout_after_separation,
     select_datapoints_before_separation,
@@ -49,22 +48,8 @@ def test_select_datapoints_before_separation(event_times, expected):
     assert selected == expected
 
 
-@pytest.mark.parametrize(
-    "example, error, message",
-    [
-        ("Anonymous--Beta", ValueError, "single powered stage"),
-        # accepted by this check, so it only stops at the missing .jar file
-        ("Anonymous--Delta", FileNotFoundError, "missing.jar"),
-    ],
-)
-def test_cli_only_refuses_more_than_one_powered_stage(
-    example, error, message, tmp_path
-):
-    ork_file = tmp_path / "rocket.ork"
-    shutil.copy(EXAMPLES_DIR / example / "rocket.ork", ork_file)
-    result = CliRunner().invoke(
-        ork2json,
-        ["--filepath", str(ork_file), "--ork_jar", str(tmp_path / "missing.jar")],
-    )
-    assert isinstance(result.exception, error)
-    assert message in str(result.exception)
+def test_two_powered_stages_are_refused(tmp_path):
+    ork_file = EXAMPLES_DIR / "Anonymous--Beta" / "rocket.ork"
+    bs, _ = parse_ork_file(ork_file)
+    with pytest.raises(ValueError, match="single powered stage"):
+        ork_extractor(bs, str(ork_file), str(tmp_path), ork=None)
