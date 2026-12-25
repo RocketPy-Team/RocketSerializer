@@ -35,6 +35,11 @@ pip install rocketserializer
 
 ## Requirements
 
+### Python
+
+Use Python 3.9, 3.10 or 3.11. Newer versions are not supported yet, because
+`rocketserializer` depends on `jpype1<1.5`.
+
 ### Java
 
 You need Java to be installed on your system to use `rocketserializer`.
@@ -64,7 +69,7 @@ will be automatically installed:
 - numpy
 - jpype1<1.5
 - pyyaml
-- rocketpy>=1.1.0
+- rocketpy>=1.4.0
 - nbformat>=5.2.0
 
 ## Usage - command line interface

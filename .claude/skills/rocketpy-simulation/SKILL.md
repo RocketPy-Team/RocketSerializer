@@ -5,7 +5,7 @@ description: Understand how generated parameters.json maps onto the RocketPy API
 
 # RocketPy simulation mapping
 
-`rocketserializer` produces inputs for **RocketPy** (`rocketpy>=1.1.0`). The generated
+`rocketserializer` produces inputs for **RocketPy** (`rocketpy>=1.4.0`). The generated
 notebook (`nb_builder.NotebookBuilder`) reads `parameters.json` and constructs a standard
 RocketPy simulation. Keep the mapping below in mind when changing extraction or the builder.
 
