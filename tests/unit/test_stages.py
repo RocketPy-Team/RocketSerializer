@@ -163,7 +163,10 @@ def test_unclear_separation_is_warned(caplog):
 
 
 def test_datapoints_after_the_separation_are_ignored(tmp_path, monkeypatch):
-    monkeypatch.setattr(extractor, "process_elements_position", lambda *_, **__: {})
+    elements = {"nose": {"type": "NoseCone", "name": "Ogiva", "position": 0.0}}
+    monkeypatch.setattr(
+        extractor, "process_elements_position", lambda *_, **__: elements
+    )
     ork_file = EXAMPLES_DIR / "ProjetoJupiter--Valetudo--2019" / "rocket.ork"
     bs, datapoints = parse_ork_file(ork_file)
     branch = bs.find("databranch")
