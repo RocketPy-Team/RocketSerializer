@@ -21,7 +21,7 @@ When adding an extractor, prefer `bs` for scalar/sim data and only reach into `o
 value requires walking the component hierarchy.
 
 ## The JVM lifecycle (read before changing session code)
-JPype is pinned **`jpype1<1.5`**, which **cannot restart a JVM in one process**. Consequences:
+JPype **cannot restart a JVM in one process**. Consequences:
 
 - `OpenRocketSession.__exit__` must **not** call `jpype.shutdownJVM()`. It only disposes AWT
   windows. The JVM is cleaned up by JPype's atexit hook.
@@ -37,7 +37,7 @@ than hard-coding a namespace anywhere else.
 
 ## Java version compatibility
 `ensure_java_compatibility(jar_path)` picks the minimum Java: OpenRocket 23+ → Java 17,
-else Java 8. On Windows it auto-discovers a JDK under `C:/Program Files/Java` (and Adoptium
+else Java 11 (the minimum of JPype). On Windows it auto-discovers a JDK under `C:/Program Files/Java` (and Adoptium
 / AdoptOpenJDK) and sets `JAVA_HOME`/`PATH`. On other OSes it only warns — the user must
 provide a compatible JVM. Jar version is parsed from the filename by `_jar_version_tuple`.
 

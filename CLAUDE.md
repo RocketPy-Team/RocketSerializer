@@ -33,12 +33,12 @@ ork2notebook --filepath "examples/NDRT--Rocket--2020/rocket.ork"
 
 CI mirrors these in `.github/workflows/`: `linters.yml` runs `ruff format --check`,
 `ruff check`, and `pylint`; `test-pytest.yaml` runs pytest on Ubuntu + Windows,
-Python 3.10/3.11 (plus 3.9 on Ubuntu 24.04), with Java 17 (Temurin).
+Python 3.11 to 3.15, with Java 17 (Temurin).
 
 ## Runtime prerequisites (non-obvious)
 
 - **Java is required.** OpenRocket runs inside a JVM via JPype. OpenRocket 23+ needs
-  Java 17; older jars run on Java 8. `openrocket_runtime.ensure_java_compatibility()`
+  Java 17; older jars need Java 11, the minimum of JPype. `openrocket_runtime.ensure_java_compatibility()`
   auto-detects and, on Windows only, will point `JAVA_HOME`/`PATH` at a suitable JDK
   found under `C:/Program Files/Java` etc.
 - **OpenRocket jars live in the repo root** (`OpenRocket-22.02.jar`, `OpenRocket-23.09.jar`).
@@ -91,7 +91,7 @@ compare_results). It maps the settings dict onto the RocketPy API.
 
 ### The JVM singleton constraint (critical for tests)
 
-JPype is pinned `jpype1<1.5` and **cannot restart a JVM within one process**. Therefore:
+JPype **cannot restart a JVM within one process**. Therefore:
 - `OpenRocketSession.__exit__` deliberately does **not** call `shutdownJVM()` — doing so
   would break any later session in the same process (notebooks, subsequent CLI calls).
 - `tests/conftest.py` opens **one** `OpenRocketSession` at import time and pre-computes

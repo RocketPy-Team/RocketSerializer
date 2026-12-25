@@ -24,7 +24,7 @@ Jupyter notebook. Two console scripts are exposed: `ork2json` and `ork2notebook`
 ## Prerequisites (non-obvious)
 
 - **Java is required** — OpenRocket runs in a JVM via JPype. OpenRocket 23+ needs Java 17;
-  older jars need Java 8. `rocketserializer/openrocket_runtime.py` auto-detects a JDK on
+  older jars need Java 11. `rocketserializer/openrocket_runtime.py` auto-detects a JDK on
   Windows.
 - **OpenRocket jars live in the repo root** (`OpenRocket-22.02.jar`, `OpenRocket-23.09.jar`);
   tests use `tests/OpenRocket-15.03.jar`. They are large binaries — do not add new ones
@@ -52,7 +52,7 @@ Jupyter notebook. Two console scripts are exposed: `ork2json` and `ork2notebook`
 
 ## Critical constraints
 
-- **JPype is pinned `<1.5` and cannot restart a JVM in one process.** Never call
+- **JPype cannot restart a JVM in one process.** Never call
   `shutdownJVM()` in `OpenRocketSession.__exit__`, and never open a second session inside a
   test — `tests/conftest.py` opens one session and caches all example settings.
 - Acceptance tests compare full extraction output against committed
