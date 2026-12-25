@@ -45,10 +45,10 @@
         "thrust_source": "examples\\Anonymous--Delta\\thrust_source.csv"
     },
     "nosecones": {
-        "base_radius": 0.0,
+        "base_radius": 0.005,
         "kind": "ogive",
-        "length": 0.0,
-        "name": ".",
+        "length": 0.005,
+        "name": "Nose tip",
         "position": 0.0
     },
     "parachutes": {

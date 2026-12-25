@@ -36,3 +36,22 @@ def test_power_series_keeps_its_exponent():
     bs = make_rocket(make_tag("nosecone", "Nose", 0.3, "power", 0.75))
     elements = make_elements(("NoseCone", "Nose", 0.3, 0.0))
     assert search_nosecone(bs, elements)["noseShapeParameter"] == 0.75
+
+
+def test_zero_length_nose_cone_is_skipped():
+    bs = make_rocket(make_tag("nosecone", ".", 0.0), make_tag("nosecone", "Tip", 0.3))
+    elements = make_elements(("NoseCone", ".", 0.0, 0.0), ("NoseCone", "Tip", 0.3, 0.1))
+    settings = search_nosecone(bs, elements)
+    assert (settings["name"], settings["length"], settings["position"]) == (
+        "Tip",
+        0.3,
+        0.1,
+    )
+
+
+def test_nose_cone_position_is_not_taken_from_another_component():
+    bs = make_rocket(make_tag("nosecone", "Tip", 0.3))
+    elements = make_elements(
+        ("NoseCone", "Tip", 0.3, 0.0), ("Transition", "Tip", 0.3, 0.3)
+    )
+    assert search_nosecone(bs, elements)["position"] == 0.0

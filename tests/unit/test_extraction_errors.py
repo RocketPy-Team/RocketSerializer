@@ -33,7 +33,10 @@ def fail(*_args, **_kwargs):
 
 @pytest.fixture(name="run_extractor")
 def fixture_run_extractor(monkeypatch, tmp_path):
-    monkeypatch.setattr(extractor, "process_elements_position", lambda *_, **__: {})
+    elements = {"nose": {"type": "NoseCone", "name": "Ogiva", "position": 0.0}}
+    monkeypatch.setattr(
+        extractor, "process_elements_position", lambda *_, **__: elements
+    )
     bs, _ = parse_ork_file(VALETUDO)
     ork = MagicMock()
     ork.getRocket.return_value = make_component("Rocket", "rocket")

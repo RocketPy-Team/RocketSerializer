@@ -1,11 +1,29 @@
 import logging
 
 from .._helpers import _dict_to_string
+from .open_rocket_wrangler import match_elements
 
 logger = logging.getLogger(__name__)
 
 # OpenRocket shape names that RocketPy calls something else
 ROCKETPY_KINDS = {"ellipsoid": "elliptical", "power": "powerseries"}
+
+
+def find_nosecone_tag(bs):
+    """Return the tag used as the nose cone: the first <nosecone> with a length or,
+    without one, the first <transition> named "Nosecone". None if there is neither.
+    """
+    for tag in bs.find_all("nosecone"):
+        if float(getattr(tag.find("length"), "text", "0")) > 0:
+            return tag
+    transitions = [
+        tag
+        for tag in bs.find_all("transition")
+        if getattr(tag.find("name"), "text", "") == "Nosecone"
+    ]
+    if len(transitions) > 1:
+        logger.info("Multiple nosecones found, using only the first one")
+    return transitions[0] if transitions else None
 
 
 def search_nosecone(bs, elements=None, rocket_radius=None, just_radius=False):
@@ -28,22 +46,12 @@ def search_nosecone(bs, elements=None, rocket_radius=None, just_radius=False):
         Dictionary with the settings for the nosecone.
     """
     settings = {}
-    nosecone = bs.find("nosecone")  # TODO: allow for multiple nosecones
-    name = getattr(nosecone.find("name"), "text", "") if nosecone else "nosecone"
-
-    if not nosecone:
-        nosecones = list(
-            filter(
-                lambda x: getattr(x.find("name"), "text", "") == "Nosecone",
-                bs.find_all("transition"),
-            )
-        )
-        if len(nosecones) == 0:
-            logger.info("Could not fetch a nosecone")
-            return settings
-        if len(nosecones) > 1:
-            logger.info("Multiple nosecones found, using only the first one")
-        nosecone = nosecones[0]  # only the first nosecone is considered
+    nosecone = find_nosecone_tag(bs)
+    if nosecone is None:
+        logger.info("Could not fetch a nosecone")
+        return settings
+    is_transition = nosecone.name == "transition"
+    name = "nosecone" if is_transition else getattr(nosecone.find("name"), "text", "")
 
     length = float(getattr(nosecone.find("length"), "text", "0"))
     kind = getattr(nosecone.find("shape"), "text", "")
@@ -60,27 +68,12 @@ def search_nosecone(bs, elements=None, rocket_radius=None, just_radius=False):
     if just_radius:
         return base_radius  # return nosecone radius to the get_rocket_radius function
 
-    def get_position(name, length):
-        count = 0
-        position = None
-        # defaults to case insensitive
-        lower_name = name.lower()
-        for element in elements.values():
-            if element["name"].lower() == lower_name and element["length"] == length:
-                count += 1
-                position = element["position"]
-        if count > 1:
-            logger.warning(
-                "Multiple nosecones with the same name and length, "
-                "using the last one found."
-            )
-        elif count == 0:
-            logger.error(
-                "No element with the name '%s' and length '%f' was found",
-                name,
-                length,
-            )
-        return position
+    def get_position():
+        # paired over all the tags of this type, as names can be repeated
+        tags = bs.find_all(nosecone.name)
+        element_type = "Transition" if is_transition else "NoseCone"
+        matched = match_elements(tags, elements, element_type)
+        return next(e for tag, e in zip(tags, matched) if tag is nosecone)["position"]
 
     logger.info("Collected the dimensions of the nosecone: length, shape and position.")
 
@@ -102,7 +95,7 @@ def search_nosecone(bs, elements=None, rocket_radius=None, just_radius=False):
         "kind": kind,
         "length": length,
         "base_radius": base_radius,
-        "position": get_position(name, length),
+        "position": get_position(),
     }
     if shape_parameter is not None:
         settings["noseShapeParameter"] = shape_parameter
