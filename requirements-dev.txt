@@ -3,4 +3,4 @@ mypy
 pytest==7.4.0
 pytest-coverage
 pytest-timeout
-ruff
+ruff==0.17.8
