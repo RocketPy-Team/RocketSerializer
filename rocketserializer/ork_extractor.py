@@ -12,6 +12,7 @@ from .components.open_rocket_wrangler import process_elements_position
 from .components.parachute import search_parachutes
 from .components.rail_buttons import search_rail_buttons
 from .components.rocket import search_rocket
+from .components.stages import select_datapoints_before_separation
 from .components.stored_results import search_stored_results
 from .components.transition import search_transitions
 
@@ -57,8 +58,9 @@ def ork_extractor(bs, filepath, output_folder, ork):
     logger.info("Initialized data vectors from the ORK file.")
 
     # Retrieve the motor properties
-    motors = search_motor(bs, datapoints, data_labels)
-    _, _, burnout_position = __get_motor_mass(datapoints, data_labels)
+    complete_rocket = select_datapoints_before_separation(bs, datapoints, time_vector)
+    motors = search_motor(bs, complete_rocket, data_labels)
+    _, _, burnout_position = __get_motor_mass(complete_rocket, data_labels)
     logger.info("Motor parameters retrieved.")
 
     # Get the first set of parameters
