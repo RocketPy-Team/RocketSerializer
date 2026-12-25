@@ -1,7 +1,5 @@
 import logging
 
-from .._helpers import _dict_to_string
-
 logger = logging.getLogger(__name__)
 
 
@@ -98,20 +96,9 @@ def process_elements_position(
             i += 1
             logger.info("Moving to the next child")
 
-        except Exception as e:  # pylint: disable=broad-except
-            if "IndexOutOfBoundsException" in str(e):
-                logger.warning(
-                    "Index out of bounds - likely no more children to process."
-                )
-                break
-            else:
-                logger.exception("Error while processing the position of the elements")
-                logger.info(
-                    "The elements are:\n%s",
-                    _dict_to_string(elements, indent=23),
-                )
-                print(e)
-                break  # Exit the loop if an unexpected error occurs
+        except Exception:
+            logger.error("Error while processing the children of '%s'", ork.getName())
+            raise
 
     logger.info("Finished processing '%s'", ork.getName())
     return elements
