@@ -76,7 +76,7 @@
         "radius": 0.025
     },
     "stored_results": {
-        "burnout_stability_margin": 2.525,
+        "burnout_stability_margin": 2.533,
         "flight_time": 25.121,
         "ground_hit_velocity": 61.047,
         "launch_rod_velocity": 20.107,
