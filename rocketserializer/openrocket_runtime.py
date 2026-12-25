@@ -64,7 +64,7 @@ def _minimum_java_required(jar_path: Path):
     version = _jar_version_tuple(jar_path)
     if version and version[0] >= 23:
         return 17
-    return 8
+    return 11  # the minimum of JPype
 
 
 def _find_windows_jdk(minimum_major: int):
@@ -97,8 +97,6 @@ def _find_windows_jdk(minimum_major: int):
 
 def ensure_java_compatibility(jar_path: Path):
     required_major = _minimum_java_required(jar_path)
-    if required_major <= 8:
-        return
 
     java_home_major = _extract_java_major(os.environ.get("JAVA_HOME", ""))
     if java_home_major and java_home_major >= required_major:
@@ -239,7 +237,7 @@ class OpenRocketSession(orhelper.OpenRocketInstance):
                         window.dispose()
                 except (AttributeError, TypeError, RuntimeError, jpype.JException):
                     pass
-                # Do not call shutdownJVM() here: JPype <1.5 cannot restart the JVM
+                # Do not call shutdownJVM() here: JPype cannot restart the JVM
         finally:
             self.started = False
 

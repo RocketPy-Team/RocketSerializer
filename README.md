@@ -37,14 +37,13 @@ pip install rocketserializer
 
 ### Python
 
-Use Python 3.9, 3.10 or 3.11. Newer versions are not supported yet, because
-`rocketserializer` depends on `jpype1<1.5`.
+Use Python 3.11 or newer. The tests run on Python 3.11 to 3.15.
 
 ### Java
 
 You need Java to be installed on your system to use `rocketserializer`.
 We recommend downloading Java 17, which is required to run recent OpenRocket
-JARs (for example OpenRocket-24.12).
+JARs (for example OpenRocket-24.12). Java 8 is not supported.
 
 https://www.oracle.com/java/technologies/downloads/
 
@@ -67,7 +66,7 @@ will be automatically installed:
 - click>=8.0.0
 - lxml
 - numpy
-- jpype1<1.5
+- jpype1>=1.8
 - pyyaml
 - rocketpy>=1.4.0
 - nbformat>=5.2.0
