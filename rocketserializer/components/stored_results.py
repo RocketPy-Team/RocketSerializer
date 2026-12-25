@@ -90,13 +90,16 @@ def __get_parameter(datapoints, data_labels, time_vector, label, position):
         The time vector of the simulation.
     position : str or int
         The position to get the value from. Can be "last", "first", "max", "min"
-        or an integer.
+        or an integer. If the value of an integer position is missing, the
+        nearest one is used.
     """
 
     parameter = [
         float(datapoint.text.split(",")[data_labels.index(label)])
         for datapoint in datapoints
     ]
+    values = np.array(parameter)
+    valid_positions = np.flatnonzero(~np.isnan(values))
     # convert to numpy array
     parameter = np.array([time_vector, parameter]).T
     # sort by time
@@ -118,16 +121,9 @@ def __get_parameter(datapoints, data_labels, time_vector, label, position):
         logger.error("Invalid position string parameter: %s", position)
         raise ValueError("Error in position parameter")
     if isinstance(position, (int, np.integer)):
-        # Clamp position to valid range since NaN filtering may shrink the array
-        clamped = min(position, len(parameter) - 1)
-        if clamped != position:
-            logger.warning(
-                "Position %d out of bounds (array size %d), clamped to %d",
-                position,
-                len(parameter),
-                clamped,
-            )
-        return parameter[clamped, 1]
+        # the position refers to the original list, which may have missing values
+        nearest = np.abs(valid_positions - position).argmin()
+        return values[valid_positions[nearest]]
 
     logger.error("Invalid position parameter: %s (type: %s)", position, type(position))
     raise ValueError("Error in position parameter")
