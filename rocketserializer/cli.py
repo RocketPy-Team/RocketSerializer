@@ -5,7 +5,7 @@ from pathlib import Path
 
 import click
 
-from ._helpers import extract_ork_from_zip, parse_ork_file
+from ._helpers import parse_ork_file
 from .nb_builder import NotebookBuilder
 from .openrocket_runtime import OpenRocketSession, select_latest_openrocket_jar
 from .ork_extractor import ork_extractor
@@ -114,11 +114,6 @@ def ork2json(filepath, output=None, ork_jar=None, encoding="utf-8", verbose=Fals
         )
         logger.error(error)
         raise FileNotFoundError(error)
-
-    if filepath.suffix.lower() == ".ork":
-        extract_dir = filepath.parent
-        filepath = extract_ork_from_zip(filepath, extract_dir)
-        logger.info("[ork2json] Extracted .ork file to: %s", filepath.as_posix())
 
     bs, datapoints = parse_ork_file(filepath)
 

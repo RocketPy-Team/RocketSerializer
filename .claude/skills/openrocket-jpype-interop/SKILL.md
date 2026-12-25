@@ -51,5 +51,5 @@ transitions, and rail buttons. Component Java classes are identified by
 ## Gotchas
 - Java calls raise `jpype.JException` (plus `AttributeError`/`TypeError`/`RuntimeError` when
   internals change between versions). Catch these narrowly — see `_block_loader`.
-- The `.ork` file is a **zip** containing `rocket.ork` (XML). `extract_ork_from_zip` handles
-  both the zipped and already-extracted cases (it catches `BadZipFile`).
+- The `.ork` file is a **zip** containing `rocket.ork` (XML). `read_ork_file` handles
+  both the zipped and already-extracted cases, without writing to the user's folder.

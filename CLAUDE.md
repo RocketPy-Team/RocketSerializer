@@ -52,8 +52,8 @@ Python 3.10/3.11 (plus 3.9 on Ubuntu 24.04), with Java 17 (Temurin).
 The conversion has two orchestration layers and a component layer.
 
 **1. CLI orchestration — `rocketserializer/cli.py`**
-`ork2json` validates the file, extracts the `.ork` (it is really a zip containing a
-`rocket.ork` XML — see `_helpers.extract_ork_from_zip`), parses it with BeautifulSoup,
+`ork2json` validates the file, reads the `.ork` (it is really a zip containing a
+`rocket.ork` XML — see `_helpers.read_ork_file`), parses it with BeautifulSoup,
 enforces the **English-only guard** (checks that `CG location` is among the databranch
 labels; otherwise detects the language and raises), opens an `OpenRocketSession`, calls
 `ork_extractor`, and writes `parameters.json`. `ork2notebook` calls `ork2json`

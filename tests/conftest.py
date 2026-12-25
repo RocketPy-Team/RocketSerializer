@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from rocketserializer import ork_extractor
-from rocketserializer._helpers import extract_ork_from_zip, parse_ork_file
+from rocketserializer._helpers import parse_ork_file
 from rocketserializer.openrocket_runtime import (
     OpenRocketSession,
     select_latest_openrocket_jar,
@@ -70,7 +70,6 @@ _cached_locations = {}
 with OpenRocketSession(select_latest_openrocket_jar(ROOT_DIR), "OFF") as session:
     for name, rel_path in EXAMPLES.items():
         ork_filepath = ROOT_DIR / rel_path / "rocket.ork"
-        ork_filepath = extract_ork_from_zip(ork_filepath, ork_filepath.parent)
         output_dir = ROOT_DIR / "tests" / "acceptance" / Path(rel_path).name
         ork_doc = session.load_doc(str(ork_filepath))
         _cached_settings[name] = get_settings(ork_filepath, output_dir, ork_doc)
