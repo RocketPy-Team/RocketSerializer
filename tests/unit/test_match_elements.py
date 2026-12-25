@@ -1,8 +1,16 @@
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import jpype
 import pytest
 from bs4 import BeautifulSoup
 
 from rocketserializer.components.fins import search_trapezoidal_fins
-from rocketserializer.components.open_rocket_wrangler import match_elements
+from rocketserializer.components.open_rocket_wrangler import (
+    match_elements,
+    process_elements_position,
+)
+from rocketserializer.components.rail_buttons import search_rail_buttons
 
 
 def make_fins(*names):
@@ -30,15 +38,52 @@ def test_fins_with_the_same_name_keep_their_own_position():
     assert [fin["position"] for fin in fins.values()] == [1.0, 1.5, 2.0]
 
 
-def test_identical_components_share_the_same_element():
-    tags = make_fins("Fins", "Fins").find_all("trapezoidfinset")
-    elements = make_elements(("TrapezoidFinSet", "Fins", 1.0))
-    matched = match_elements(tags, elements, "TrapezoidFinSet")
-    assert [element["position"] for element in matched] == [1.0, 1.0]
+def make_component(kind, name, position=0.0, children=()):
+    component = MagicMock()
+    component.getClass().getSimpleName.return_value = kind
+    component.getName.return_value = name
+    component.getID.return_value = f"id-{id(component)}"
+    component.getLength.return_value = 0.0
+    component.toAbsolute.return_value = [SimpleNamespace(x=position)]
+    component.getChildCount.return_value = len(children)
+    component.getChild.side_effect = lambda i: children[i]
+    # two levels below the root, so that the absolute position is used
+    component.getRoot.return_value = component.getParent().getParent()
+    return component
+
+
+def test_identical_components_do_not_shift_the_next_ones(monkeypatch):
+    monkeypatch.setattr(jpype, "JClass", MagicMock())
+    fins = [
+        make_component("TrapezoidFinSet", "Fins", position)
+        for position in (1.0, 1.0, 2.0)
+    ]
+    rocket = make_component("Rocket", "Rocket", children=fins)
+    elements = process_elements_position(rocket, {}, 0, 0)
+
+    settings = search_trapezoidal_fins(make_fins("Fins", "Fins", "Fins"), elements)
+    assert [fin["position"] for fin in settings.values()] == [1.0, 1.0, 2.0]
+
+
+def test_rail_buttons_in_the_same_position_are_not_a_pair():
+    elements = make_elements(
+        ("LaunchLug", "Lug", 1.0),
+        ("LaunchLug", "Lug", 2.0),
+        ("LaunchLug", "Lug", 2.0),
+    )
+    buttons = search_rail_buttons(BeautifulSoup("", features="xml"), elements)
+    assert (buttons["upper_position"], buttons["lower_position"]) == (1.0, 2.0)
 
 
 def test_missing_component_raises_an_error():
     tags = make_fins("Fins").find_all("trapezoidfinset")
     elements = make_elements(("BodyTube", "Fins", 1.0))
+    with pytest.raises(KeyError, match="Fins"):
+        match_elements(tags, elements, "TrapezoidFinSet")
+
+
+def test_fewer_elements_than_components_raises_an_error():
+    tags = make_fins("Fins", "Fins").find_all("trapezoidfinset")
+    elements = make_elements(("TrapezoidFinSet", "Fins", 1.0))
     with pytest.raises(KeyError, match="Fins"):
         match_elements(tags, elements, "TrapezoidFinSet")
