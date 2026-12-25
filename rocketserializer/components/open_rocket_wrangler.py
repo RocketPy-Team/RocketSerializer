@@ -105,11 +105,7 @@ def process_elements_position(
                 )
                 break
             else:
-                logger.error(
-                    "Error while processing the position of the elements: %s",
-                    e,
-                    exc_info=True,
-                )
+                logger.exception("Error while processing the position of the elements")
                 logger.info(
                     "The elements are:\n%s",
                     _dict_to_string(elements, indent=23),

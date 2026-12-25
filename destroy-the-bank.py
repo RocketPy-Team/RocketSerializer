@@ -8,6 +8,7 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",  # Define log message format
     datefmt="%Y-%m-%d %H:%M:%S",  # Define date and time format
 )
+logger = logging.getLogger(__name__)
 
 
 def destroy_the_bank(file):
@@ -22,16 +23,16 @@ def destroy_the_bank(file):
     verbose = True
 
     command = f"{cli} --filepath {file} --output {output} --verbose {verbose}"
-    logging.info(f"Executing command: {command}")
+    logger.info(f"Executing command: {command}")
 
     try:
         import subprocess
 
         subprocess.run(command, shell=True, check=True)
-        logging.info(f"Execution successful for file: {file}")
+        logger.info(f"Execution successful for file: {file}")
     except subprocess.CalledProcessError as e:
-        logging.error(f"Error in file: {file}")
-        logging.error(str(e))
+        logger.error(f"Error in file: {file}")
+        logger.error(str(e))
         raise
 
 
@@ -49,4 +50,4 @@ if __name__ == "__main__":
             destroy_the_bank(file)
         except Exception:
             # Log any unexpected exceptions
-            logging.exception(f"An unexpected error occurred in file: {file}")
+            logger.exception(f"An unexpected error occurred in file: {file}")
