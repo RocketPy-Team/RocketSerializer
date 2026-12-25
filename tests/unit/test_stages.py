@@ -1,4 +1,5 @@
 import importlib
+import logging
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -9,6 +10,7 @@ from bs4 import BeautifulSoup
 from rocketserializer import ork_extractor
 from rocketserializer._helpers import parse_ork_file
 from rocketserializer.components.stages import (
+    get_stage_separation_times,
     has_burnout_after_separation,
     refuse_more_than_one_powered_stage,
     select_datapoints_before_separation,
@@ -100,6 +102,49 @@ def test_two_powered_stages_that_never_separate_are_refused():
 )
 def test_stages_without_a_motor_in_the_simulation_are_accepted(booster):
     refuse_more_than_one_powered_stage(make_two_stages(**booster))
+
+
+def make_stages_with_the_same_name(middle="", bottom="", source=""):
+    """Three stages. The middle one separates and takes the bottom one along."""
+    return BeautifulSoup(
+        f"""<openrocket><rocket><subcomponents>
+        <stage><name>Top</name><id>0</id></stage>
+        <stage><name>Booster</name><id>1</id>{middle}</stage>
+        <stage><name>Booster</name><id>2</id>{bottom}</stage>
+        </subcomponents></rocket><simulation><configid>flown</configid>
+        <databranch name="Top"><event time="10" type="stageseparation" {source}/>
+        </databranch><databranch name="Booster"/></simulation></openrocket>""",
+        features="xml",
+    )
+
+
+NEVER = "<separationevent>never</separationevent>"
+APOGEE = "<separationevent>apogee</separationevent>"
+
+
+@pytest.mark.parametrize(
+    "stages",
+    [
+        {"source": 'source="1"'},
+        {"middle": APOGEE, "bottom": NEVER},
+        {
+            "middle": f"""{NEVER}<separationconfiguration configid="flown">{APOGEE}
+            </separationconfiguration>""",
+            "bottom": f"""{APOGEE}<separationconfiguration configid="flown">{NEVER}
+            </separationconfiguration>""",
+        },
+    ],
+)
+def test_stages_with_the_same_name_that_separate_together(stages, caplog):
+    bs = make_stages_with_the_same_name(**stages)
+    assert get_stage_separation_times(bs) == [None, 10, 10]
+    assert not caplog.records
+
+
+def test_unclear_separation_is_warned(caplog):
+    with caplog.at_level(logging.WARNING):
+        get_stage_separation_times(make_stages_with_the_same_name())
+    assert "not clear which stages separate" in caplog.text
 
 
 def test_datapoints_after_the_separation_are_ignored(tmp_path, monkeypatch):

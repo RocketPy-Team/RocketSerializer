@@ -142,7 +142,7 @@ def select_datapoints_before_separation(bs, datapoints, time_vector):
 
 def get_stage_separation_times(bs):
     """Get when each stage separates from the first one, whose flight is the one
-    extracted. OpenRocket names the databranch of a separated stage after it.
+    extracted.
 
     Parameters
     ----------
@@ -156,24 +156,57 @@ def get_stage_separation_times(bs):
         rocket, or None for the stages that stay with the first one.
     """
     stages = find_stages(bs)
-    branches = find_simulation(bs).find_all("databranch")[1:]
-    names = {branch.get("name") for branch in branches}
-    separated = [
-        idx
-        for idx, stage in enumerate(stages)
-        if idx > 0
-        and getattr(stage.find("name", recursive=False), "text", None) in names
-    ]
-
     times = [None] * len(stages)
-    # the stages separate from the bottom to the top
-    for idx, time in zip(
-        reversed(separated), sorted(get_event_times(bs, "stageseparation"))
-    ):
+    for idx, time in _find_separations(bs, stages):
         # a stage takes the ones below it along, but a parallel stage does not
         last = len(stages) if stages[idx].name == "stage" else idx + 1
         times[idx:last] = [time if t is None else t for t in times[idx:last]]
     return times
+
+
+def _find_separations(bs, stages):
+    """Find the index of the stage and the time of each separation, sorted by time."""
+    events = bs.find("databranch").find_all("event", attrs={"type": "stageseparation"})
+    events.sort(key=lambda event: float(event["time"]))
+    times = [float(event["time"]) for event in events]
+
+    # OpenRocket 23.09 saves the id of the stage in the event
+    ids = [_get_child_text(stage, "id") for stage in stages]
+    sources = [event.get("source") for event in events]
+    if all(source is not None and source in ids for source in sources):
+        return [(ids.index(source), time) for source, time in zip(sources, times)]
+
+    # the older versions only name the databranch of a separated stage after it
+    branches = find_simulation(bs).find_all("databranch")[1:]
+    names = [branch.get("name") for branch in branches]
+    separated = [
+        idx
+        for idx, stage in enumerate(stages)
+        if idx > 0
+        and _get_child_text(stage, "name") in names
+        and _get_separation_event(bs, stage) != "never"
+    ]
+    if len(separated) > len(times):
+        logger.warning(
+            "It is not clear which stages separate, since some have the same name. "
+            "Rename them and run the simulation again to get the right parachutes."
+        )
+    # the stages separate from the bottom to the top
+    return list(zip(reversed(separated), times))
+
+
+def _get_separation_event(bs, stage):
+    """Get the separation event of a stage in the simulated configuration."""
+    config_id = _get_child_text(find_simulation(bs), "configid")
+    configuration = stage.find(
+        "separationconfiguration", attrs={"configid": config_id}, recursive=False
+    )
+    return _get_child_text(configuration or stage, "separationevent")
+
+
+def _get_child_text(tag, name):
+    child = tag.find(name, recursive=False)
+    return None if child is None else child.text.strip()
 
 
 def get_event_times(bs, event_type):
