@@ -123,13 +123,6 @@
             "top_radius": 0.003
         },
         "2": {
-            "bottom_radius": 0.075,
-            "length": 0.2755,
-            "name": "Nosecone",
-            "position": 0.06949,
-            "top_radius": 0.012509999999999999
-        },
-        "3": {
             "bottom_radius": 0.061,
             "length": 0.07,
             "name": "BoatTail",
