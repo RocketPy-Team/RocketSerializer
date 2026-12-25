@@ -40,19 +40,20 @@ def cli():
     To easily use the library, you can use the command line interface. For
     example, to generate a .json file from a .ork file, you can use the
     following command on your terminal:
-    >>> ork2json("rocket.ork", "rocket", "motor.eng")
+
+    $ ork2json --filepath rocket.ork --output rocket
 
     If you want to use the library with Python, you can import the library and
     use the functions directly. For example, to generate a .json file from a
     .ork file, you can use the following code:
 
     >>> from rocketserializer import ork2json
-    >>> ork2json([ "--filepath", "rocket.ork", "--eng", "motor.eng"])
+    >>> ork2json(["--filepath", "rocket.ork", "--output", "rocket"])
 
     If you want to convert a .ork file to a Jupyter Notebook, you can use the
     following command on your terminal:
 
-    >>> ork2notebook("rocket.ork", "rocket", "motor.eng")
+    $ ork2notebook --filepath rocket.ork --output rocket
     """
 
 
@@ -75,9 +76,7 @@ def cli():
 def ork2json(filepath, output=None, ork_jar=None, encoding="utf-8", verbose=False):
     """Generates a .json file from the .ork file.
     The .json file will be generated in the output folder using the information
-    of the .ork file. It is possible to specify the .eng file to extract the
-    thrust curve from it. If the .eng file is not specified, the thrust curve
-    will be extracted from the .ork file.
+    of the .ork file, including the thrust curve.
 
     Parameters
     ----------
