@@ -1,6 +1,7 @@
 import logging
 
 from .._helpers import _dict_to_string
+from .open_rocket_wrangler import match_elements
 
 logger = logging.getLogger(__name__)
 
@@ -33,29 +34,13 @@ def search_trapezoidal_fins(bs, elements):
         logger.info("No trapezoidal fins were detected, returning empty dictionary")
         return settings
 
+    fin_elements = match_elements(fins, elements, "TrapezoidFinSet")
     for idx, fin in enumerate(fins):
         logger.info(
             "Starting collecting the settings for the trapezoidal fin set number '%d'",
             idx,
         )
         label = getattr(fin.find("name"), "text", "")
-        try:
-
-            def get_element_by_name(name):
-                for element in elements.values():
-                    if element["name"] == name:
-                        return element
-                return None
-
-            element = get_element_by_name(label)
-            logger.info("Found the element '%s' in the elements dictionary.", label)
-        except KeyError:
-            message = (
-                f"Couldn't find the element '{label}' in the elements dictionary. It is"
-                " possible that the process_elements_position() function got an error."
-            )
-            logger.error(message)
-            raise KeyError(message)
 
         n_fin = int(getattr(fin.find("fincount"), "text", "0"))
         logger.info("Number of fins retrieved: %d", n_fin)
@@ -95,7 +80,7 @@ def search_trapezoidal_fins(bs, elements):
             "root_chord": root_chord,
             "tip_chord": tip_chord,
             "span": span,
-            "position": element["position"],
+            "position": fin_elements[idx]["position"],
             "sweep_length": sweep_length,
             "sweep_angle": sweep_angle,
             "cant_angle": cant_angle,
@@ -144,29 +129,13 @@ def search_elliptical_fins(bs, elements):
         )
         return settings
 
+    fin_elements = match_elements(fins, elements, "EllipticalFinSet")
     for idx, fin in enumerate(fins):
         logger.info(
             "Starting collecting the settings for the elliptical fin set number '%d'",
             idx,
         )
         label = getattr(fin.find("name"), "text", "")
-        try:
-
-            def get_element_by_name(name):
-                for element in elements.values():
-                    if element["name"] == name:
-                        return element
-                return None
-
-            element = get_element_by_name(label)
-            logger.info("Found the element '%s' in the elements dictionary.", label)
-        except KeyError:
-            message = (
-                f"Couldn't find the element '{label}' in the elements dictionary. It is"
-                " possible that the process_elements_position() function got an error."
-            )
-            logger.error(message)
-            raise KeyError(message)
 
         n_fin = int(getattr(fin.find("fincount"), "text", "0"))
         logger.info("Number of fins retrieved: %d", n_fin)
@@ -188,7 +157,7 @@ def search_elliptical_fins(bs, elements):
             "number": n_fin,
             "root_chord": root_chord,
             "span": span,
-            "position": element["position"],
+            "position": fin_elements[idx]["position"],
             "cant_angle": cant_angle,
             "section": section,
         }
