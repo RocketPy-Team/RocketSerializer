@@ -62,7 +62,11 @@ def test_two_powered_stages_are_refused(tmp_path):
         ork_extractor(bs, str(ork_file), str(tmp_path), ork=None)
 
 
-def make_two_stages(booster_config="flown", booster_active="true"):
+def make_two_stages(
+    booster_config="flown",
+    booster_active="true",
+    separation='<event time="30" type="stageseparation"/>',
+):
     stages = "".join(
         f"""<stage><subcomponents><innertube><motormount>
         <motor configid="{config}"/></motormount></innertube></subcomponents></stage>"""
@@ -75,7 +79,7 @@ def make_two_stages(booster_config="flown", booster_active="true"):
         <subcomponents>{stages}</subcomponents></rocket>
         <simulation><configid>flown</configid><databranch>
         <event time="2" type="burnout"/><event time="5" type="burnout"/>
-        <event time="30" type="stageseparation"/>
+        {separation}
         </databranch></simulation></openrocket>""",
         features="xml",
     )
@@ -84,6 +88,11 @@ def make_two_stages(booster_config="flown", booster_active="true"):
 def test_two_stages_powered_before_the_separation_are_refused():
     with pytest.raises(ValueError, match="single powered stage"):
         refuse_more_than_one_powered_stage(make_two_stages())
+
+
+def test_two_powered_stages_that_never_separate_are_refused():
+    with pytest.raises(ValueError, match="single powered stage"):
+        refuse_more_than_one_powered_stage(make_two_stages(separation=""))
 
 
 @pytest.mark.parametrize(
