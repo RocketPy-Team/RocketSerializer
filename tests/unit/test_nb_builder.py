@@ -79,6 +79,14 @@ def test_parachute_that_never_deploys_is_skipped(event, parameters, tmp_path):
     assert any(event in cell and "was not added" in cell for cell in cells)
 
 
+def test_parachute_that_opens_at_launch_is_skipped(parameters, tmp_path):
+    cells, chute = build_parachute(
+        parameters, tmp_path, deploy_event="launch", deploy_time=0.0
+    )
+    assert not chute
+    assert any("was not added, since it opens at 0 s" in cell for cell in cells)
+
+
 def test_names_and_paths_are_valid_code(parameters, tmp_path):
     name = 'Team\'s \\new "rocket"'
     parameters["nosecones"]["name"] = name

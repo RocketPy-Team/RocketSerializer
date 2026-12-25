@@ -478,10 +478,13 @@ class NotebookBuilder:
             name = parachute_i["name"]
             trigger = self.__get_trigger(parachute_i)
             if not trigger:
-                message = (
-                    f"The parachute {name!r} was not added, since its deploy event "
-                    f"({deploy_event!r}) does not happen in the simulation."
+                reason = (
+                    "it opens at 0 s, and RocketPy only accepts positive times"
+                    if parachute_i.get("deploy_time") == 0
+                    else f"its deploy event ({deploy_event!r}) does not happen in "
+                    "the simulation"
                 )
+                message = f"The parachute {name!r} was not added, since {reason}."
                 logger.warning(message)
                 nb["cells"].append(nbf.v4.new_code_cell(f"# {message}"))
                 continue
@@ -500,7 +503,7 @@ class NotebookBuilder:
 
     @staticmethod
     def __get_trigger(parachute: dict) -> str:
-        """The code of the trigger, or an empty string if it never deploys."""
+        """The code of the trigger, or an empty string if there is none."""
         if parachute["deploy_event"] == "apogee":
             return "'apogee'"
         if parachute["deploy_event"] == "altitude":
