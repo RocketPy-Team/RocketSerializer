@@ -55,8 +55,10 @@ def get_locations(component, locations=None):
     """Group the component locations calculated by OpenRocket by their type."""
     locations = {} if locations is None else locations
     component_type = str(component.getClass().getSimpleName())
-    location = float(component.getComponentLocations()[0].x)
-    locations.setdefault(component_type, []).append(location)
+    instances = [float(x.x) for x in component.getComponentLocations()]
+    if component_type not in ["LaunchLug", "RailButton"]:
+        instances = instances[:1]
+    locations.setdefault(component_type, []).extend(instances)
     for i in range(component.getChildCount()):
         get_locations(component.getChild(i), locations)
     return locations

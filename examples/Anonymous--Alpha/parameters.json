@@ -72,7 +72,7 @@
         }
     },
     "rail_buttons": {
-        "angular_position": 0.0,
+        "angular_position": 180.0,
         "distance": 1.205,
         "lower_position": 3.465,
         "name": "Rail Button",

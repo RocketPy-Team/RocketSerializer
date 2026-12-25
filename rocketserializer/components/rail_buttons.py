@@ -5,10 +5,14 @@ logger = logging.getLogger(__name__)
 
 def search_rail_buttons(bs, elements: dict) -> dict:
 
-    lugs_elements = []
+    # side by side lugs count as one, since a pair needs two different positions
+    lugs_by_position = {}
     for value in elements.values():
         if value["type"] in ["LaunchLug", "RailButton"]:
-            lugs_elements.append(value)
+            for i in range(value.get("instance_count", 1)):
+                position = value["position"] + i * value.get("instance_separation", 0)
+                lugs_by_position.setdefault(position, {**value, "position": position})
+    lugs_elements = list(lugs_by_position.values())
 
     if len(lugs_elements) < 2 or not lugs_elements:
         logger.info("Could not fetch a pair of rail buttons")
@@ -23,10 +27,11 @@ def search_rail_buttons(bs, elements: dict) -> dict:
     name = str(lugs_elements[0]["name"])
 
     angular_position = 0.0
-    lugs = bs.find_all("launchlug")
-    for lug in lugs:
+    for lug in bs.find_all(["launchlug", "railbutton"]):
         if getattr(lug.find("name"), "text", "") == name:
-            angular_position = float(getattr(lug.find("radialdirection"), "text", "0"))
+            # rail buttons only have the angleoffset tag
+            angle = lug.find("radialdirection") or lug.find("angleoffset")
+            angular_position = float(getattr(angle, "text", "0"))
             break
 
     return {
