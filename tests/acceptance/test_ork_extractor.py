@@ -1,7 +1,14 @@
 import json
 import math
+from types import SimpleNamespace
+from unittest.mock import MagicMock
 
+import jpype
 import pytest
+
+from rocketserializer.components.open_rocket_wrangler import (
+    calculate_distance_to_the_nose_tip,
+)
 
 
 @pytest.mark.parametrize(
@@ -76,6 +83,18 @@ def test_positions_match_openrocket(settings_and_locations):
         if key in settings["rail_buttons"]:
             position = settings["rail_buttons"][key]
             assert any(position == pytest.approx(x, abs=1e-6) for x in buttons)
+
+
+def test_position_of_openrocket_15_component_is_absolute(monkeypatch):
+    monkeypatch.setattr(jpype, "JClass", MagicMock())
+    root, stage, fins = MagicMock(), MagicMock(), MagicMock()
+    fins.getRoot.return_value = root
+    fins.getParent.return_value = stage
+    stage.getParent.return_value = root
+    fins.getPositionValue.return_value = -0.5  # measured from the parent bottom
+    fins.toAbsolute.return_value = [SimpleNamespace(x=2.0)]
+
+    assert calculate_distance_to_the_nose_tip(fins, 1.0) == pytest.approx(2.0)
 
 
 def remove_sensitive_keys(settings, expected):
