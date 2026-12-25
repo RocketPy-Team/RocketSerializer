@@ -13,8 +13,8 @@ description: Python style, tooling, and testing conventions for this repo — ru
   disabled checks are in `pyproject.toml` `[tool.pylint]` (e.g. missing docstrings,
   too-many-locals/arguments, `raise-missing-from`, `fixme`). Don't re-enable them ad hoc.
 - CI (`.github/workflows/linters.yml`) runs `ruff format --check`, `ruff check`, and pylint
-  on Python 3.10. Run `make lint` locally first.
-- Supported Python: 3.9–3.11 (`requires-python = ">= 3.9"`). Don't use syntax newer than 3.9.
+  on Python 3.11. Run `make lint` locally first.
+- Supported Python: 3.11–3.15 (`requires-python = ">= 3.11"`). Don't use syntax newer than 3.11.
 
 ## Docstrings & logging
 - **NumPy-style docstrings** with `Parameters` / `Returns` / `Raises` sections — match the
@@ -28,7 +28,7 @@ description: Python style, tooling, and testing conventions for this repo — ru
 - Layout: `tests/unit/`, `tests/integration/`, `tests/acceptance/`.
 - Run: `make tests` (`pytest`); CI: `pytest tests/ -v --timeout=120` (the `--timeout` guards
   against a hung JVM). One case: `pytest tests/acceptance/test_ork_extractor.py -k valetudo -v`.
-- **Single-JVM rule:** JPype (`<1.5`) can't restart a JVM in-process, so `tests/conftest.py`
+- **Single-JVM rule:** JPype can't restart a JVM in-process, so `tests/conftest.py`
   opens exactly one `OpenRocketSession` and caches every example's settings as fixtures.
   Never open another session in a test.
 - **Acceptance tests are golden-file comparisons** against `examples/<name>/parameters.json`.

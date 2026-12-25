@@ -39,7 +39,7 @@ Jupyter notebook. Console scripts: `ork2json` and `ork2notebook`.
 
 - **Java is required** (OpenRocket 23+ → Java 17). Jars live in the repo root; tests use
   `tests/OpenRocket-15.03.jar`.
-- **JPype `<1.5` cannot restart a JVM.** Never suggest `shutdownJVM()` in
+- **JPype cannot restart a JVM.** Never suggest `shutdownJVM()` in
   `OpenRocketSession.__exit__`, and never open a second `OpenRocketSession` in a test — see
   `tests/conftest.py`, which caches all example settings from one session.
 - Acceptance tests compare against committed `examples/<name>/parameters.json` golden files;

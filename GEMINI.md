@@ -16,7 +16,7 @@ there applies here. This file only adds Antigravity-specific notes.
   `ork2json --filepath "examples/EPFL--BellaLui--2020/rocket.ork" --verbose` and confirm a
   valid `parameters.json` is produced. This requires a working Java (17) install — see
   `AGENTS.md`.
-- **Do not restart the JVM.** JPype is pinned `<1.5`; one JVM per process. Never add
+- **Do not restart the JVM.** JPype allows one JVM per process. Never add
   `shutdownJVM()` and never open a second `OpenRocketSession` in a test.
 - **Never commit new OpenRocket `.jar` files** or regenerated golden `parameters.json`
   without flagging it explicitly — the jars are large binaries and the JSON files are test
