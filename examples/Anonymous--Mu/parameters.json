@@ -46,7 +46,7 @@
     },
     "nosecones": {
         "base_radius": 0.075,
-        "kind": "ellipsoid",
+        "kind": "elliptical",
         "length": 0.45,
         "name": "Nose cone",
         "position": 0.0

@@ -150,3 +150,10 @@ def test_output_of_black_in_another_encoding(parameters, tmp_path, monkeypatch, 
     with caplog.at_level(logging.INFO, logger=nb_builder.logger.name):
         build_code(parameters, tmp_path)
     assert "Black formatting applied" in caplog.text
+
+
+def test_power_series_nose_cone_gets_its_exponent(parameters, tmp_path):
+    parameters["nosecones"].update(kind="powerseries", noseShapeParameter=0.75)
+    cells = build_code(parameters, tmp_path)
+    nose = next(cell for cell in cells if cell.startswith("nosecone = NoseCone("))
+    assert "power=0.75," in nose

@@ -46,9 +46,10 @@
     },
     "nosecones": {
         "base_radius": 0.0508,
-        "kind": "power",
+        "kind": "powerseries",
         "length": 0.51,
         "name": "Nose cone",
+        "noseShapeParameter": 0.5,
         "position": 0.0
     },
     "parachutes": {
