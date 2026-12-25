@@ -4,6 +4,9 @@ from .._helpers import _dict_to_string
 
 logger = logging.getLogger(__name__)
 
+# OpenRocket shape names that RocketPy calls something else
+ROCKETPY_KINDS = {"ellipsoid": "elliptical", "power": "powerseries"}
+
 
 def search_nosecone(bs, elements=None, rocket_radius=None, just_radius=False):
     """Search for the nosecone in the bs and return the settings as a dict.
@@ -87,8 +90,12 @@ def search_nosecone(bs, elements=None, rocket_radius=None, just_radius=False):
         shape_parameter = float(getattr(nosecone.find("shapeparameter"), "text", "0"))
         kind = "Von Karman" if shape_parameter == 0.0 else "lvhaack"
         logger.info("Shape parameter of the nosecone: %s", shape_parameter)
+    elif kind == "power":
+        shape_parameter = float(getattr(nosecone.find("shapeparameter"), "text", "0"))
+        logger.info("Exponent of the power series nosecone: %s", shape_parameter)
     else:
         shape_parameter = None
+    kind = ROCKETPY_KINDS.get(kind, kind)
 
     settings = {
         "name": name,
