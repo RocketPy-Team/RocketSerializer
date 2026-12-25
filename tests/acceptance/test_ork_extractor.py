@@ -72,6 +72,7 @@ def test_positions_match_openrocket(settings_and_locations):
         ("trapezoidal_fins", "TrapezoidFinSet"),
         ("elliptical_fins", "EllipticalFinSet"),
     ]:
+        assert len(settings[fins]) == len(locations.get(fin_type, []))
         for fin in settings[fins].values():
             assert any(
                 fin["position"] == pytest.approx(x, abs=1e-6)
@@ -79,6 +80,7 @@ def test_positions_match_openrocket(settings_and_locations):
             )
 
     buttons = locations.get("LaunchLug", []) + locations.get("RailButton", [])
+    assert bool(settings["rail_buttons"]) == (len(buttons) >= 2)
     for key in ["upper_position", "lower_position"]:
         if key in settings["rail_buttons"]:
             position = settings["rail_buttons"][key]
