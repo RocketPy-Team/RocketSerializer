@@ -10,6 +10,7 @@ from rocketserializer import ork_extractor
 from rocketserializer._helpers import parse_ork_file
 from rocketserializer.components.stages import (
     has_burnout_after_separation,
+    refuse_more_than_one_powered_stage,
     select_datapoints_before_separation,
 )
 
@@ -59,6 +60,37 @@ def test_two_powered_stages_are_refused(tmp_path):
     bs, _ = parse_ork_file(ork_file)
     with pytest.raises(ValueError, match="single powered stage"):
         ork_extractor(bs, str(ork_file), str(tmp_path), ork=None)
+
+
+def make_two_stages(booster_config="flown", booster_active="true"):
+    stages = "".join(
+        f"""<stage><subcomponents><innertube><motormount>
+        <motor configid="{config}"/></motormount></innertube></subcomponents></stage>"""
+        for config in ("flown", booster_config)
+    )
+    return BeautifulSoup(
+        f"""<openrocket><rocket>
+        <motorconfiguration configid="flown"><stage number="0" active="true"/>
+        <stage number="1" active="{booster_active}"/></motorconfiguration>
+        <subcomponents>{stages}</subcomponents></rocket>
+        <simulation><configid>flown</configid><databranch>
+        <event time="2" type="burnout"/><event time="5" type="burnout"/>
+        <event time="30" type="stageseparation"/>
+        </databranch></simulation></openrocket>""",
+        features="xml",
+    )
+
+
+def test_two_stages_powered_before_the_separation_are_refused():
+    with pytest.raises(ValueError, match="single powered stage"):
+        refuse_more_than_one_powered_stage(make_two_stages())
+
+
+@pytest.mark.parametrize(
+    "booster", [{"booster_config": "other"}, {"booster_active": "false"}]
+)
+def test_stages_without_a_motor_in_the_simulation_are_accepted(booster):
+    refuse_more_than_one_powered_stage(make_two_stages(**booster))
 
 
 def test_datapoints_after_the_separation_are_ignored(tmp_path, monkeypatch):
