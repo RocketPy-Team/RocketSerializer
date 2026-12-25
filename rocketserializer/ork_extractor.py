@@ -111,9 +111,9 @@ def ork_extractor(bs, filepath, output_folder, ork):
     parachutes = _safe_search(search_parachutes, bs)
     stored_results = search_stored_results(
         bs,
-        datapoints,
+        complete_rocket,
         data_labels,
-        time_vector,
+        time_vector[: len(complete_rocket)],
         burnout_position,
     )
 
@@ -133,7 +133,7 @@ def ork_extractor(bs, filepath, output_folder, ork):
 
     # get drag curves
     settings["rocket"]["drag_curve"] = save_drag_curve(
-        datapoints, data_labels, output_folder
+        complete_rocket, data_labels, output_folder
     )
     logger.info("Drag curve generated.")
 
