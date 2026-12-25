@@ -2,7 +2,7 @@ import logging
 
 import numpy as np
 
-from .._helpers import _dict_to_string
+from .._helpers import _dict_to_string, find_simulation
 
 logger = logging.getLogger(__name__)
 
@@ -24,8 +24,7 @@ def search_stored_results(bs, datapoints, data_labels, time_vector, burnout_posi
         "flighttime", "groundhitvelocity" and "launchrodvelocity".
     """
     settings = {}
-    sim = bs.find("simulation")
-    sim_data = sim.find("flightdata")
+    sim_data = find_simulation(bs).find("flightdata")
     logger.info("Found the 'flightdata' tag in the 'simulation' tag.")
     name_map = {
         "max_altitude": "maxaltitude",

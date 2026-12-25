@@ -1,6 +1,6 @@
 import logging
 
-from .._helpers import _dict_to_string
+from .._helpers import _dict_to_string, find_simulation
 
 logger = logging.getLogger(__name__)
 
@@ -20,10 +20,11 @@ def search_launch_conditions(bs):
         A dict containing the settings for the launch conditions.
     """
     settings = {}
+    sim = find_simulation(bs)
 
-    launch_rod_length = float(getattr(bs.find("launchrodlength"), "text", "0"))
-    launch_rod_angle = float(getattr(bs.find("launchrodangle"), "text", "0"))
-    launch_rod_direction = float(getattr(bs.find("launchroddirection"), "text", "0"))
+    launch_rod_length = float(getattr(sim.find("launchrodlength"), "text", "0"))
+    launch_rod_angle = float(getattr(sim.find("launchrodangle"), "text", "0"))
+    launch_rod_direction = float(getattr(sim.find("launchroddirection"), "text", "0"))
     logger.info(
         "Collected launch conditions: launch rod length, launch rod angle, "
         "launch rod direction."
