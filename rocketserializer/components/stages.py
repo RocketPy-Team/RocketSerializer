@@ -1,5 +1,7 @@
 import logging
 
+from .._helpers import find_simulation
+
 logger = logging.getLogger(__name__)
 
 STAGE_TAGS = ["stage", "parallelstage"]
@@ -55,7 +57,7 @@ def search_simulated_motors(bs):
         The "motor" tags of the simulated configuration, except the ones that are
         in an inactive stage.
     """
-    config_id = bs.find("databranch").find_parent("simulation").find("configid")
+    config_id = find_simulation(bs).find("configid")
     if config_id is None:
         return []
     config = {"configid": config_id.text.strip()}
@@ -87,17 +89,16 @@ def refuse_more_than_one_powered_stage(bs):
     Raises
     ------
     ValueError
-        In case the rocket separates and more than one stage has a motor, or a
-        motor is still burning after the separation.
+        In case more than one stage has a motor, or a motor is still burning
+        after a stage separation.
     """
-    if get_separation_time(bs) is None:
-        return
     powered_stages = {
         id(motor.find_parent(STAGE_TAGS)) for motor in search_simulated_motors(bs)
     }
     if len(powered_stages) > 1 or has_burnout_after_separation(bs):
         message = (
-            "The rocket has a stage separation and more than one powered stage.\n"
+            "The rocket has more than one powered stage, or a stage that separates "
+            "before the motor burnout.\n"
             "RocketSerializer only supports rockets with a single powered stage.\n"
             "Stages that separate after the motor burnout are fine."
         )
