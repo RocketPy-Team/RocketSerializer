@@ -71,16 +71,6 @@
             "deploy_event": "apogee",
             "deploy_time": null,
             "name": "Drogue Parachute"
-        },
-        "2": {
-            "area": 10.520879637606859,
-            "cd": 0.97,
-            "cds": 10.205253248478654,
-            "deploy_altitude": null,
-            "deploy_delay": 322.0,
-            "deploy_event": "launch",
-            "deploy_time": 322.0,
-            "name": "Main Parachute"
         }
     },
     "rail_buttons": {},
