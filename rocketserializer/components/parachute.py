@@ -83,7 +83,7 @@ def search_parachutes(bs):
             _dict_to_string(setting, indent=23),
         )
     logger.info("All parachutes settings were collected")
-    return dict(enumerate(setting for _, setting in parachutes))
+    return dict(enumerate(_ignore_separated_parachutes(bs, parachutes)))
 
 
 def get_deploy_time(bs, chute, setting):
@@ -141,6 +141,41 @@ def _get_stage_index(bs, chute):
     stage = chute.find_parent(STAGE_TAGS)
     indices = [idx for idx, tag in enumerate(find_stages(bs)) if tag is stage]
     return indices[0] if indices else None
+
+
+def _ignore_separated_parachutes(bs, parachutes):
+    """Ignore the parachutes that leave with a separated stage, except the ones
+    that slow the whole rocket down before that."""
+    separation_times = get_stage_separation_times(bs)
+    if not any(separation_times):
+        return [setting for _, setting in parachutes]
+
+    separations = []
+    for chute, _ in parachutes:
+        stage = _get_stage_index(bs, chute)
+        separations.append(None if stage is None else separation_times[stage])
+    times = [get_deploy_time(bs, chute, setting) for chute, setting in parachutes]
+    remaining_times = [
+        time
+        for time, separation in zip(times, separations)
+        if separation is None and time is not None
+    ]
+
+    selected = []
+    for (_, setting), time, separation in zip(parachutes, times, separations):
+        if separation is not None and (
+            time is None
+            or time >= separation
+            or any(other <= time for other in remaining_times)
+        ):
+            logger.warning(
+                "The parachute '%s' was ignored, since its stage separates at %.3f s",
+                setting["name"],
+                separation,
+            )
+            continue
+        selected.append(setting)
+    return selected
 
 
 def search_cd_chute_if_auto(bs):

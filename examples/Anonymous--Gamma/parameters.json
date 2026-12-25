@@ -72,26 +72,6 @@
             "deploy_event": "apogee",
             "deploy_time": null,
             "name": "PLD drogue"
-        },
-        "2": {
-            "area": 0.3999443483401391,
-            "cd": 0.78,
-            "cds": 0.3119565917053085,
-            "deploy_altitude": null,
-            "deploy_delay": 0.0,
-            "deploy_event": "apogee",
-            "deploy_time": null,
-            "name": "LNC drogue"
-        },
-        "3": {
-            "area": 5.500067696575214,
-            "cd": 0.85,
-            "cds": 4.675057542088932,
-            "deploy_altitude": 350.0,
-            "deploy_delay": 0.0,
-            "deploy_event": "altitude",
-            "deploy_time": null,
-            "name": "LNC main"
         }
     },
     "rail_buttons": {
