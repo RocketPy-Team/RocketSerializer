@@ -10,7 +10,7 @@ packages = { find = { where = ["."], include = ["rocketserializer*"] } }
 
 [project]
 name = "rocketserializer"
-version = "0.2.0"
+version = "0.3.0"
 dynamic = ["dependencies"]
 requires-python = ">= 3.9"
 description = "Easily convert your OpenRocket files into RocketPy simulations."
