@@ -59,6 +59,7 @@
             "deploy_altitude": 182.88,
             "deploy_delay": 0.0,
             "deploy_event": "altitude",
+            "deploy_time": null,
             "name": "Iris120Comp"
         },
         "1": {
@@ -68,6 +69,7 @@
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",
+            "deploy_time": null,
             "name": "Drogue Parachute"
         }
     },

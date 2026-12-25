@@ -76,8 +76,13 @@ class NotebookBuilder:
         return nb
 
     def build_imports(self, nb: nbf.v4.new_notebook) -> nbf.v4.new_notebook:
-        # install rocketpy
-        text = "%pip install rocketpy<=2.0\n"
+        # install rocketpy, the time trigger of the parachutes is not in the old ones
+        uses_time_trigger = any(
+            self.__get_trigger(parachute).startswith("(")
+            for parachute in self.parameters["parachutes"].values()
+        )
+        version = ">=1.14,<=2.0" if uses_time_trigger else "<=2.0"
+        text = f'%pip install "rocketpy{version}"\n'
         nb["cells"].append(nbf.v4.new_code_cell(text))
 
         # import classes
@@ -472,28 +477,40 @@ class NotebookBuilder:
             cd_s = parachute_i["cd"] * parachute_i["area"]
             deploy_event = parachute_i["deploy_event"]
 
-            # evaluating trigger
-            if deploy_event == "apogee":
-                trigger = "apogee"
-            elif deploy_event == "altitude":
-                trigger = float(parachute_i["deploy_altitude"])
-            else:
-                logger.warning("Invalid deploy event for parachute %d", i)
-                raise ValueError(f"Invalid deploy event for parachute {i}")
-            # adding parameters
             name = parachute_i["name"]
+            trigger = self.__get_trigger(parachute_i)
+            if not trigger:
+                message = (
+                    f"The parachute {name!r} was not added, since its deploy event "
+                    f"({deploy_event!r}) does not happen in the simulation."
+                )
+                logger.warning(message)
+                nb["cells"].append(nbf.v4.new_code_cell(f"# {message}"))
+                continue
+            # adding parameters
             text = f"parachutes[{i}] = Parachute(\n"
-            text += f"    name='{name}',\n"
+            text += f"    name={name!r},\n"
             text += f"    cd_s={cd_s:.3f},\n"
-            # adding trigger
-            if isinstance(trigger, str):
-                text += f"    trigger='{trigger}',\n"
-            else:
-                text += f"    trigger={trigger:.3f},\n"
+            text += f"    trigger={trigger},\n"
+            # the deploy time already includes the delay
+            if deploy_event in ["apogee", "altitude"] and parachute_i["deploy_delay"]:
+                text += f"    lag={parachute_i['deploy_delay']},\n"
 
             text += "    sampling_rate=100, \n"
             text += ")\n"
             nb["cells"].append(nbf.v4.new_code_cell(text))
+
+    @staticmethod
+    def __get_trigger(parachute: dict) -> str:
+        """The code of the trigger, or an empty string if it never deploys."""
+        if parachute["deploy_event"] == "apogee":
+            return "'apogee'"
+        if parachute["deploy_event"] == "altitude":
+            return f"{float(parachute['deploy_altitude']):.3f}"
+        # rocketpy only accepts positive times
+        if parachute.get("deploy_time"):
+            return f"('time', {parachute['deploy_time']})"
+        return ""
 
     def add_parachutes_to_rocket(self, nb: nbf.v4.new_notebook) -> nbf.v4.new_notebook:
 

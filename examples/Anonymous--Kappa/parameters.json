@@ -59,6 +59,7 @@
             "deploy_altitude": 500.0,
             "deploy_delay": 0.0,
             "deploy_event": "altitude",
+            "deploy_time": null,
             "name": "Main Chute"
         },
         "1": {
@@ -68,6 +69,7 @@
             "deploy_altitude": null,
             "deploy_delay": 4.0,
             "deploy_event": "apogee",
+            "deploy_time": null,
             "name": "Drogue Chute"
         }
     },

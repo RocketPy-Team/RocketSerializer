@@ -59,6 +59,7 @@
             "deploy_altitude": null,
             "deploy_delay": 322.0,
             "deploy_event": "launch",
+            "deploy_time": 322.0,
             "name": "Drogue Parachute"
         },
         "1": {
@@ -68,6 +69,7 @@
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",
+            "deploy_time": null,
             "name": "Drogue Parachute"
         },
         "2": {
@@ -77,6 +79,7 @@
             "deploy_altitude": null,
             "deploy_delay": 322.0,
             "deploy_event": "launch",
+            "deploy_time": 322.0,
             "name": "Main Parachute"
         }
     },
