@@ -49,6 +49,7 @@
         "kind": "Von Karman",
         "length": 0.45,
         "name": "Nose Cone",
+        "noseShapeParameter": 0.0,
         "position": 0.0
     },
     "parachutes": {

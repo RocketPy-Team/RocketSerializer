@@ -49,13 +49,14 @@
         "kind": "Von Karman",
         "length": 0.391113,
         "name": "Nose cone",
+        "noseShapeParameter": 0.0,
         "position": 0.0
     },
     "parachutes": {
         "0": {
             "area": 0.09621127501618744,
-            "cd": 1.0,
-            "cds": 0.09621127501618744,
+            "cd": 0.75,
+            "cds": 0.07215845626214058,
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",
