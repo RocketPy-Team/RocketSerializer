@@ -75,6 +75,17 @@ def test_rail_buttons_in_the_same_position_are_not_a_pair():
     assert (buttons["upper_position"], buttons["lower_position"]) == (1.0, 2.0)
 
 
+def test_rail_buttons_with_the_same_name_keep_their_own_angle():
+    lugs = "".join(
+        f"<launchlug><name>Lug</name><radialdirection>{angle}</radialdirection>"
+        "</launchlug>"
+        for angle in (90, 180, 180)
+    )
+    bs = BeautifulSoup(f"<rocket>{lugs}</rocket>", features="xml")
+    elements = make_elements(*[("LaunchLug", "Lug", x) for x in (0.5, 1.0, 2.0)])
+    assert search_rail_buttons(bs, elements)["angular_position"] == 180
+
+
 def test_missing_component_raises_an_error():
     tags = make_fins("Fins").find_all("trapezoidfinset")
     elements = make_elements(("BodyTube", "Fins", 1.0))
