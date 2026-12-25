@@ -1,5 +1,7 @@
 import logging
 
+import jpype
+
 logger = logging.getLogger(__name__)
 
 
@@ -43,14 +45,15 @@ def calculate_distance_to_the_nose_tip(ork, top_position: float):
         return 0
 
     if is_sub_component(ork) is True:
-        try:
-            distance_to_nose = top_position + ork.getPositionValue()
-        except AttributeError:
-            # "object has no attribute 'getPositionValue'"
-            if parent_is_a_stage(ork):
-                distance_to_nose = top_position
-            else:
-                distance_to_nose = top_position + ork.getPosition().x
+        if hasattr(ork, "getPositionValue"):
+            # OpenRocket 15.03: that value is relative to the top, middle or bottom
+            # of the parent, so ask OpenRocket for the absolute position instead.
+            origin = jpype.JClass("net.sf.openrocket.util.Coordinate").NUL
+            distance_to_nose = ork.toAbsolute(origin)[0].x
+        elif parent_is_a_stage(ork):
+            distance_to_nose = top_position
+        else:
+            distance_to_nose = top_position + ork.getPosition().x
     else:
         distance_to_nose = top_position + ork.getLength()
     return float(distance_to_nose)
