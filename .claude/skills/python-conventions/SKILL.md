@@ -12,8 +12,8 @@ description: Python style, tooling, and testing conventions for this repo — ru
 - **pylint** also runs: `make pylint` = `pylint examples/ rocketserializer/ tests/`. The
   disabled checks are in `pyproject.toml` `[tool.pylint]` (e.g. missing docstrings,
   too-many-locals/arguments, `raise-missing-from`, `fixme`). Don't re-enable them ad hoc.
-- CI (`.github/workflows/linter.yml`) runs `ruff format --check`, `ruff check`, and pylint
-  on Python 3.9. Run `make lint` locally first.
+- CI (`.github/workflows/linters.yml`) runs `ruff format --check`, `ruff check`, and pylint
+  on Python 3.10. Run `make lint` locally first.
 - Supported Python: 3.8–3.12 (`requires-python = ">= 3.8"`). Don't use syntax newer than 3.8.
 
 ## Docstrings & logging
