@@ -60,6 +60,7 @@
             "deploy_altitude": null,
             "deploy_delay": 1.73,
             "deploy_event": "apogee",
+            "deploy_time": null,
             "name": "Drogue_chute"
         }
     },

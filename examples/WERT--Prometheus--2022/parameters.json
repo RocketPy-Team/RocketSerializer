@@ -60,6 +60,7 @@
             "deploy_altitude": 457.20000000000005,
             "deploy_delay": 0.0,
             "deploy_event": "altitude",
+            "deploy_time": null,
             "name": "Parachute"
         },
         "1": {
@@ -69,6 +70,7 @@
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",
+            "deploy_time": null,
             "name": "Parachute"
         }
     },

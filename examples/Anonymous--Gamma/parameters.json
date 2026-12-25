@@ -60,6 +60,7 @@
             "deploy_altitude": 400.0,
             "deploy_delay": 0.0,
             "deploy_event": "altitude",
+            "deploy_time": null,
             "name": "Parafoil"
         },
         "1": {
@@ -69,6 +70,7 @@
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",
+            "deploy_time": null,
             "name": "PLD drogue"
         },
         "2": {
@@ -78,6 +80,7 @@
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",
+            "deploy_time": null,
             "name": "LNC drogue"
         },
         "3": {
@@ -87,6 +90,7 @@
             "deploy_altitude": 350.0,
             "deploy_delay": 0.0,
             "deploy_event": "altitude",
+            "deploy_time": null,
             "name": "LNC main"
         }
     },

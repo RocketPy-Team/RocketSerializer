@@ -3,6 +3,13 @@ import logging
 import numpy as np
 
 from .._helpers import _dict_to_string
+from .stages import (
+    STAGE_TAGS,
+    find_stages,
+    get_event_times,
+    get_stage_separation_times,
+    search_simulated_motors,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -21,9 +28,12 @@ def search_parachutes(bs):
         A dict containing the settings for the parachutes. The keys are integers
         and the values are dicts containing the settings for each parachute.
         The keys of the parachute dicts are: "name", "cd", "cds", "area",
-        "deploy_event", "deploy_delay", "deploy_altitude".
+        "deploy_event", "deploy_delay", "deploy_altitude" and "deploy_time".
+        The last one is the time of the flight in which the parachute opens, only
+        for the events that are neither at the apogee nor at an altitude. It is
+        None if the event does not happen.
     """
-    settings = {}
+    parachutes = []
 
     chutes = bs.find_all("parachute")
     logger.info("A total of %d parachutes were detected", len(chutes))
@@ -61,8 +71,11 @@ def search_parachutes(bs):
             "deploy_event": deploy_event,
             "deploy_delay": deploy_delay,
             "deploy_altitude": deploy_altitude,
+            "deploy_time": None,
         }
-        settings[idx] = setting
+        if deploy_event not in ["apogee", "altitude"]:
+            setting["deploy_time"] = get_deploy_time(bs, chute, setting)
+        parachutes.append((chute, setting))
 
         logger.info(
             "The Parachute number %d had its settings defined:\n%s",
@@ -70,7 +83,64 @@ def search_parachutes(bs):
             _dict_to_string(setting, indent=23),
         )
     logger.info("All parachutes settings were collected")
-    return settings
+    return dict(enumerate(setting for _, setting in parachutes))
+
+
+def get_deploy_time(bs, chute, setting):
+    """Get when a parachute opens in the simulation, including the delay.
+
+    Parameters
+    ----------
+    bs : bs4.BeautifulSoup
+        The BeautifulSoup object of the .ork file.
+    chute : bs4.Tag
+        The "parachute" tag.
+    setting : dict
+        The settings of the parachute.
+
+    Returns
+    -------
+    float or None
+        The time in seconds, or None if the deploy event does not happen.
+    """
+    event = setting["deploy_event"]
+    times = []
+    if event in ["launch", "apogee"]:
+        times = get_event_times(bs, event)
+    elif event == "altitude":
+        times = _get_altitude_times(bs, setting["deploy_altitude"])
+    elif event == "ejection":
+        # only the motors in the same stage as the parachute can eject it
+        motors = search_simulated_motors(bs)
+        stage = chute.find_parent(STAGE_TAGS)
+        if any(motor.find_parent(STAGE_TAGS) is stage for motor in motors):
+            times = get_event_times(bs, "ejectioncharge")
+    elif event == "lowerstageseparation":
+        separation_times = get_stage_separation_times(bs)
+        stage = _get_stage_index(bs, chute)
+        if stage is not None and stage + 1 < len(separation_times):
+            own, lower = separation_times[stage : stage + 2]
+            # when both have the same time they separate together
+            times = [lower] if lower not in [None, own] else []
+    return min(times) + setting["deploy_delay"] if times else None
+
+
+def _get_altitude_times(bs, altitude):
+    branch = bs.find("databranch")
+    column = branch["types"].split(",").index("Altitude")
+    points = [point.text.split(",") for point in branch.find_all("datapoint")]
+    apogee = min(get_event_times(bs, "apogee"), default=np.inf)
+    return [
+        float(point[0])
+        for point in points
+        if float(point[0]) >= apogee and float(point[column]) <= altitude
+    ]
+
+
+def _get_stage_index(bs, chute):
+    stage = chute.find_parent(STAGE_TAGS)
+    indices = [idx for idx, tag in enumerate(find_stages(bs)) if tag is stage]
+    return indices[0] if indices else None
 
 
 def search_cd_chute_if_auto(bs):

@@ -60,6 +60,7 @@
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",
+            "deploy_time": null,
             "name": "R.1 Drogue chute"
         },
         "1": {
@@ -69,6 +70,7 @@
             "deploy_altitude": 450.0,
             "deploy_delay": 0.0,
             "deploy_event": "altitude",
+            "deploy_time": null,
             "name": "R.2 Main Parachute"
         }
     },

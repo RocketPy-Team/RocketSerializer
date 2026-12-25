@@ -1,0 +1,74 @@
+import json
+from pathlib import Path
+
+import nbformat
+import pytest
+
+from rocketserializer.nb_builder import NotebookBuilder
+
+EXAMPLE = (
+    Path(__file__).parents[2] / "examples" / "ProjetoJupiter--Valetudo--2019"
+) / "parameters.json"
+
+
+@pytest.fixture(name="parameters")
+def parameters_fixture(tmp_path):
+    """The parameters of an example, with its .csv files in the output folder."""
+    parameters = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+    parameters["motors"]["thrust_source"] = str(tmp_path / "thrust_source.csv")
+    parameters["rocket"]["drag_curve"] = str(tmp_path / "drag_curve.csv")
+    return parameters
+
+
+def build_code(parameters, folder):
+    """Builds the notebook, without black, and returns the code of its cells."""
+    parameters_json = folder / "parameters.json"
+    parameters_json.write_text(json.dumps(parameters), encoding="utf-8")
+    NotebookBuilder(str(parameters_json)).build(destination=str(folder))
+    notebook = nbformat.read(folder / "simulation.ipynb", as_version=4)
+    return [cell.source for cell in notebook.cells if cell.cell_type == "code"]
+
+
+def build_parachute(parameters, folder, **settings):
+    parameters["parachutes"] = {"0": {**parameters["parachutes"]["0"], **settings}}
+    cells = build_code(parameters, folder)
+    chutes = [cell for cell in cells if cell.startswith("parachutes[0]")]
+    return cells, "".join(chutes)
+
+
+@pytest.fixture(autouse=True)
+def without_black(monkeypatch):
+    monkeypatch.setenv("PATH", "")
+
+
+@pytest.mark.parametrize(
+    "settings, trigger",
+    [
+        ({"deploy_event": "apogee"}, "'apogee'"),
+        ({"deploy_event": "altitude", "deploy_altitude": 450}, "450.000"),
+    ],
+)
+def test_parachute_delay_is_the_lag(settings, trigger, parameters, tmp_path):
+    cells, chute = build_parachute(parameters, tmp_path, deploy_delay=1.5, **settings)
+    assert f"trigger={trigger}," in chute
+    assert "lag=1.5," in chute
+    assert '"rocketpy<=2.0"' in cells[0]
+
+
+@pytest.mark.parametrize("event", ["launch", "ejection", "lowerstageseparation"])
+def test_parachute_deployed_by_time(event, parameters, tmp_path):
+    cells, chute = build_parachute(
+        parameters, tmp_path, deploy_event=event, deploy_delay=2, deploy_time=30.5
+    )
+    assert "trigger=('time', 30.5)," in chute
+    assert "lag" not in chute
+    assert '"rocketpy>=1.14,<=2.0"' in cells[0]
+
+
+@pytest.mark.parametrize("event", ["never", "launch"])
+def test_parachute_that_never_deploys_is_skipped(event, parameters, tmp_path):
+    cells, chute = build_parachute(
+        parameters, tmp_path, deploy_event=event, deploy_time=None
+    )
+    assert not chute
+    assert any(event in cell and "was not added" in cell for cell in cells)
