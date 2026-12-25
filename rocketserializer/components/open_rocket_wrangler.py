@@ -72,6 +72,12 @@ def process_elements_position(
         "length": float(ork.getLength()),
         "position": calculate_distance_to_the_nose_tip(ork, top_position),
     }
+    # A single lug or button can be repeated along the tube (not in OpenRocket 15.03)
+    if element["type"] in ["LaunchLug", "RailButton"] and hasattr(
+        ork, "getInstanceSeparation"
+    ):
+        element["instance_count"] = int(ork.getInstanceCount())
+        element["instance_separation"] = float(ork.getInstanceSeparation())
     logger.info(
         "Starting to process element '%s' of type '%s'",
         ork.getName(),

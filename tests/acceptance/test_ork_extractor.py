@@ -87,6 +87,23 @@ def test_positions_match_openrocket(settings_and_locations):
             assert any(position == pytest.approx(x, abs=1e-6) for x in buttons)
 
 
+@pytest.mark.parametrize(
+    "fixture, upper, lower, angle",
+    [
+        ("alpha_settings", 2.26, 3.465, 180),
+        ("xi_settings", 1.835, 3.075, 180),  # one component with two instances
+        ("zeta_settings", 2.15, 2.95, 45),  # launch lugs
+    ],
+)
+def test_rail_buttons(fixture, upper, lower, angle, request):
+    rail_buttons = request.getfixturevalue(fixture)["rail_buttons"]
+
+    assert rail_buttons["upper_position"] == pytest.approx(upper)
+    assert rail_buttons["lower_position"] == pytest.approx(lower)
+    assert rail_buttons["distance"] == pytest.approx(lower - upper)
+    assert rail_buttons["angular_position"] == pytest.approx(angle)
+
+
 def test_position_of_openrocket_15_component_is_absolute(monkeypatch):
     monkeypatch.setattr(jpype, "JClass", MagicMock())
     root, stage, fins = MagicMock(), MagicMock(), MagicMock()
