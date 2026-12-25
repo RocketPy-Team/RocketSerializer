@@ -1,6 +1,6 @@
 import logging
 
-from .._helpers import _dict_to_string
+from .._helpers import _dict_to_string, find_simulation
 
 logger = logging.getLogger(__name__)
 
@@ -22,21 +22,22 @@ def search_environment(bs):
         "geodetic_method", "base_temperature" and "base_pressure".
     """
     settings = {}
+    sim = find_simulation(bs)
 
-    latitude = float(getattr(bs.find("launchlatitude"), "text", "0"))
-    longitude = float(getattr(bs.find("launchlongitude"), "text", "0"))
-    elevation = float(getattr(bs.find("launchaltitude"), "text", "0"))
-    wind_average = float(getattr(bs.find("windaverage"), "text", "0"))
-    wind_turbulence = float(getattr(bs.find("windturbulence"), "text", "0"))
-    geodetic_method = getattr(bs.find("geodeticmethod"), "text", "")
+    latitude = float(getattr(sim.find("launchlatitude"), "text", "0"))
+    longitude = float(getattr(sim.find("launchlongitude"), "text", "0"))
+    elevation = float(getattr(sim.find("launchaltitude"), "text", "0"))
+    wind_average = float(getattr(sim.find("windaverage"), "text", "0"))
+    wind_turbulence = float(getattr(sim.find("windturbulence"), "text", "0"))
+    geodetic_method = getattr(sim.find("geodeticmethod"), "text", "")
     logger.info(
         "Collected first environment settings: latitude, "
         + "longitude, elevation, wind_average, wind_turbulence, geodetic_method"
     )
     try:
-        base_temperature = float(bs.find("basetemperature").text)
+        base_temperature = float(sim.find("basetemperature").text)
         logger.info(
-            "The base temperature was found in the .ork file. It is %f °C.",
+            "The base temperature was found in the .ork file. It is %f K.",
             base_temperature,
         )
     except AttributeError:
@@ -46,7 +47,7 @@ def search_environment(bs):
         )
         base_temperature = None
     try:
-        base_pressure = float(bs.find("basepressure").text)
+        base_pressure = float(sim.find("basepressure").text)
         logger.info(
             "The base pressure was found in the .ork file. It is %f Pa.",
             base_pressure,

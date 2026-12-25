@@ -67,6 +67,27 @@ def parse_ork_file(ork_path: Path):
         raise
 
 
+def find_simulation(bs):
+    """Finds the simulation that has the data used in the extraction.
+
+    Simulations that were never run have no "databranch", so the first one in the
+    file is not always the right one.
+
+    Parameters
+    ----------
+    bs : BeautifulSoup
+        The BeautifulSoup object of the .ork file.
+
+    Returns
+    -------
+    Tag
+        The "simulation" tag, or the given object if there is none.
+    """
+    branch = bs.find("databranch")
+    simulation = branch.find_parent("simulation") if branch else None
+    return simulation or bs.find("simulation") or bs
+
+
 def _dict_to_string(dictionary, indent=0):
     """Converts a dictionary to a string.
 
