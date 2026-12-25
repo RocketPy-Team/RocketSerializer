@@ -250,5 +250,7 @@ def ork2notebook(filepath, output, ork_jar=None, encoding="utf-8", verbose=False
 
     ork2json(args, standalone_mode=False)
 
-    instance = NotebookBuilder(parameters_json=os.path.join(output, "parameters.json"))
+    instance = NotebookBuilder(
+        parameters_json=os.path.join(output, "parameters.json"), encoding=encoding
+    )
     instance.build(destination=output)

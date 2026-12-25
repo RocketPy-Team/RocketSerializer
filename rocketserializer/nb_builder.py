@@ -13,9 +13,10 @@ class NotebookBuilder:
     using rocketpy simulation on it
     """
 
-    def __init__(self, parameters_json: str) -> None:
+    def __init__(self, parameters_json: str, encoding: str = "utf-8") -> None:
         """read the file and process the dictionary do not build anything yet"""
         self.parameters_json = parameters_json
+        self.encoding = encoding
         self.trapezoidal_fins_check = False
         self.elliptical_fins_check = False
         self.__extract_output_folder_from_parameters_json()
@@ -28,7 +29,7 @@ class NotebookBuilder:
     def read(self) -> dict:
         # read the json file and return the dict and save it to self.parameters dict
         # if any problem happens here, already tell the user
-        with open(self.parameters_json, "r", encoding="utf-8") as f:
+        with open(self.parameters_json, "r", encoding=self.encoding) as f:
             self.parameters = json.load(f)
         return self.parameters
 
