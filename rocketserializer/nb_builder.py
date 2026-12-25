@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import shutil
 import subprocess
 
 import nbformat as nbf
@@ -746,5 +747,8 @@ class NotebookBuilder:
         logger.info("[NOTEBOOK BUILDER] Notebook saved to '%s'", out_file)
 
         # apply black formatting after saving (requires black[jupyter])
+        if shutil.which("black") is None:
+            logger.warning("[NOTEBOOK BUILDER] black not found, skipping formatting")
+            return
         subprocess.run(["black", out_file], check=False)
         logger.info("[NOTEBOOK BUILDER] Black formatting applied to the final notebook")

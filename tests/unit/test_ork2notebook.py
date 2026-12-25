@@ -6,6 +6,7 @@ from click.testing import CliRunner
 
 from rocketserializer import cli
 from rocketserializer.cli import ork2notebook
+from rocketserializer.nb_builder import NotebookBuilder
 
 EXAMPLES_DIR = Path(__file__).parents[2] / "examples"
 
@@ -43,4 +44,11 @@ def test_notebook_is_built_from_a_json_in_any_encoding(encoding, tmp_path, monke
     )
 
     assert result.exit_code == 0
+    assert (tmp_path / "simulation.ipynb").exists()
+
+
+def test_notebook_is_built_without_black_installed(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", "")
+    golden_file = EXAMPLES_DIR / "ProjetoJupiter--Valetudo--2019" / "parameters.json"
+    NotebookBuilder(str(golden_file)).build(destination=str(tmp_path))
     assert (tmp_path / "simulation.ipynb").exists()
