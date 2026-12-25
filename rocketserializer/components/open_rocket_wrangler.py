@@ -115,3 +115,50 @@ def process_elements_position(
 
     logger.info("Finished processing '%s'", ork.getName())
     return elements
+
+
+def match_elements(tags, elements, element_type):
+    """Pair each component of the .ork file with its entry in the elements dict.
+
+    Names can be repeated, since OpenRocket gives the same default name to every
+    component of a type. Components with the same name are paired in the order they
+    appear, which is the same in the .ork file and in the elements dict.
+
+    Parameters
+    ----------
+    tags : list
+        The tags of all the components of this type, in the .ork file order.
+    elements : dict
+        Dictionary returned by the process_elements_position function.
+    element_type : str
+        The name of the OpenRocket class, e.g. "TrapezoidFinSet".
+
+    Returns
+    -------
+    list
+        The entry of the elements dict that corresponds to each tag.
+
+    Raises
+    ------
+    KeyError
+        If there is no element with the type and name of one of the tags.
+    """
+    elements_by_name = {}
+    for element in elements.values():
+        if element["type"] == element_type:
+            elements_by_name.setdefault(element["name"], []).append(element)
+
+    matched = []
+    names = [getattr(tag.find("name"), "text", "") for tag in tags]
+    for idx, name in enumerate(names):
+        if name not in elements_by_name:
+            raise KeyError(
+                f"Couldn't find the {element_type} '{name}' in the elements "
+                "dictionary. It is possible that the process_elements_position() "
+                "function got an error."
+            )
+        candidates = elements_by_name[name]
+        # identical components in the same position share a single element
+        occurrence = min(names[:idx].count(name), len(candidates) - 1)
+        matched.append(candidates[occurrence])
+    return matched
