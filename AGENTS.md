@@ -38,8 +38,9 @@ Jupyter notebook. Two console scripts are exposed: `ork2json` and `ork2notebook`
   calls `ork2json` then `NotebookBuilder`.
 - `rocketserializer/ork_extractor.py` — the core. Reads from **two sources at once**: the
   BeautifulSoup XML tree (`bs`, for simulation datapoints/numbers) and the live Java
-  OpenRocket document (`ork`, for geometry/positions). Each component search is wrapped in
-  `_safe_search` so one failure doesn't abort the run. Produces the `settings` dict.
+  OpenRocket document (`ork`, for geometry/positions). The optional sections (fins,
+  tails, parachutes, rail buttons) are wrapped in `_safe_search`, so their failures don't
+  abort the run; any other failure does. Produces the `settings` dict.
 - `rocketserializer/components/*.py` — one module per rocket concern, each with `search_*`
   functions. `drag_curve.py` and `motor.py` also write CSVs. `open_rocket_wrangler.py`
   traverses the Java component tree.
