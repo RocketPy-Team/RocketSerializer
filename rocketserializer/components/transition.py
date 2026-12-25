@@ -1,6 +1,7 @@
 import logging
 
 from .._helpers import _dict_to_string
+from .nose_cone import find_nosecone_tag
 from .open_rocket_wrangler import match_elements
 
 logger = logging.getLogger(__name__)
@@ -35,7 +36,8 @@ def search_transitions(bs, elements, ork):
         Dictionary with the settings for the transitions. The keys are integers
         and the values are dicts containing the settings for each transition.
         The keys of the transition dicts are: "name", "top_radius",
-        "bottom_radius", "length", "position".
+        "bottom_radius", "length", "position". A transition used as the nose
+        cone is left out.
     """
     settings = {}
     transitions = bs.find_all("transition")
@@ -53,7 +55,10 @@ def search_transitions(bs, elements, ork):
         )
 
     transition_elements = match_elements(transitions, elements, "Transition")
+    nosecone = find_nosecone_tag(bs)
     for idx, transition in enumerate(transitions):
+        if transition is nosecone:
+            continue
         logger.info("Starting to collect the settings of the transition number %d", idx)
 
         label = getattr(transition.find("name"), "text", "")
@@ -96,12 +101,12 @@ def search_transitions(bs, elements, ork):
             "length": length,
             "position": transition_elements[idx]["position"],
         }
-        settings[idx] = transition_setting
+        settings[len(settings)] = transition_setting
         logger.info(
             "The transition number %d was defined with the following settings:\n%s",
             idx,
             _dict_to_string(transition_setting, indent=23),
         )
 
-    logger.info("All the %d transition settings were defined", len(transitions))
+    logger.info("All the %d transition settings were defined", len(settings))
     return settings
