@@ -106,10 +106,31 @@ def refuse_more_than_one_powered_stage(bs):
             "The rocket has more than one powered stage, or a stage that separates "
             "before the motor burnout.\n"
             "RocketSerializer only supports rockets with a single powered stage.\n"
-            "Stages that separate after the motor burnout are fine."
+            "Stages that separate after the motor burnout are accepted."
         )
         logger.error(message)
         raise ValueError(message)
+
+
+def warn_separation_before_apogee(bs):
+    """Warn that the simulations can't be compared if a stage separates before the
+    apogee, since the notebook flies the complete rocket.
+
+    Parameters
+    ----------
+    bs : BeautifulSoup
+        BeautifulSoup object of the .ork file.
+    """
+    separation_time = get_separation_time(bs)
+    apogee_time = min(get_event_times(bs, "apogee"), default=None)
+    if None in (separation_time, apogee_time) or separation_time >= apogee_time:
+        return
+    logger.warning(
+        "A stage separates at %.3f s, before the apogee at %.3f s. The notebook "
+        "flies the complete rocket, so its apogee will differ from OpenRocket's.",
+        separation_time,
+        apogee_time,
+    )
 
 
 def select_datapoints_before_separation(bs, datapoints, time_vector):
