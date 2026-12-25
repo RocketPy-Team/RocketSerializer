@@ -1,6 +1,7 @@
 import logging
 
 from .._helpers import _dict_to_string
+from .open_rocket_wrangler import match_elements
 
 logger = logging.getLogger(__name__)
 
@@ -51,20 +52,23 @@ def search_transitions(bs, elements, ork):
             len(transitions_ork),
         )
 
+    transition_elements = match_elements(transitions, elements, "Transition")
     for idx, transition in enumerate(transitions):
         logger.info("Starting to collect the settings of the transition number %d", idx)
 
         label = getattr(transition.find("name"), "text", "")
         logger.info("Collected the name of the transition number %d", idx)
 
-        # Try to find matching Java transition by name or index
+        # Both lists follow the .ork file order. The name is only a fallback, since
+        # it can be repeated
         transition_ork = None
-        for t_ork in transitions_ork:
-            if str(t_ork.getName()) == label:
-                transition_ork = t_ork
-                break
-        if transition_ork is None and idx < len(transitions_ork):
+        if len(transitions_ork) == len(transitions):
             transition_ork = transitions_ork[idx]
+        else:
+            for t_ork in transitions_ork:
+                if str(t_ork.getName()) == label:
+                    transition_ork = t_ork
+                    break
 
         if transition_ork is not None:
             top_radius = float(transition_ork.getForeRadius())
@@ -85,36 +89,12 @@ def search_transitions(bs, elements, ork):
         length = float(getattr(transition.find("length"), "text", "0"))
         logger.info("Collected the dimensions of the transition number %d", idx)
 
-        def get_position(name, length):
-            count = 0
-            lower_name = name.lower()
-            position = None
-            for element in elements.values():
-                if (
-                    element["name"].lower() == lower_name
-                    and element["length"] == length
-                ):
-                    count += 1
-                    position = element["position"]
-            if count > 1:
-                logger.warning(
-                    "Multiple transitions with the same name and length, "
-                    "using the last one found."
-                )
-            elif count == 0:
-                logger.error(
-                    "No element with the name %s and length %f was found",
-                    name,
-                    length,
-                )
-            return position
-
         transition_setting = {
             "name": label,
             "top_radius": top_radius,
             "bottom_radius": bottom_radius,
             "length": length,
-            "position": get_position(label, length),
+            "position": transition_elements[idx]["position"],
         }
         settings[idx] = transition_setting
         logger.info(
