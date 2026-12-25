@@ -44,6 +44,6 @@ Jupyter notebook. Console scripts: `ork2json` and `ork2notebook`.
   `tests/conftest.py`, which caches all example settings from one session.
 - Acceptance tests compare against committed `examples/<name>/parameters.json` golden files;
   changing extraction output means regenerating and reviewing them.
-- Supported inputs: `.ork` in **English**, with **≥1 run simulation**, **single stage /
-  motor / nose cone**.
+- Supported inputs: `.ork` in **English**, with **≥1 run simulation**, **single powered
+  stage / motor / nose cone**.
 - Do not add new large OpenRocket `.jar` binaries without maintainer approval.

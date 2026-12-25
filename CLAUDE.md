@@ -105,7 +105,7 @@ JPype is pinned `jpype1<1.5` and **cannot restart a JVM within one process**. Th
 ## Test strategy
 
 Tests live under `tests/{unit,integration,acceptance}`. Acceptance tests
-(`test_ork_extractor.py`) run the full extraction on ~23 example rockets and compare
+(`test_ork_extractor.py`) run the full extraction on ~22 example rockets and compare
 against committed `examples/<name>/parameters.json` golden files. When you intentionally
 change extraction output, regenerate and review those golden files.
 
@@ -122,4 +122,4 @@ change extraction output, regenerate and review those golden files.
 ## Known limitations (enforced or assumed by the code)
 
 - `.ork` file must be saved in **English** and contain **at least one run simulation**.
-- Only a **single stage, single motor, and single nose cone** are supported.
+- Only a **single powered stage, single motor, and single nose cone** are supported.
