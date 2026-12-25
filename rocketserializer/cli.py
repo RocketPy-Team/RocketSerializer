@@ -6,6 +6,7 @@ from pathlib import Path
 import click
 
 from ._helpers import extract_ork_from_zip, parse_ork_file
+from .components.stages import has_burnout_after_separation
 from .nb_builder import NotebookBuilder
 from .openrocket_runtime import OpenRocketSession, select_latest_openrocket_jar
 from .ork_extractor import ork_extractor
@@ -24,6 +25,17 @@ console.setLevel(logging.INFO)
 formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
 console.setFormatter(formatter)
 logger.addHandler(console)
+
+
+def _refuse_more_than_one_powered_stage(bs):
+    if has_burnout_after_separation(bs):
+        message = (
+            "[ork2json] The rocket has a motor burning after a stage separation.\n"
+            "RocketSerializer only supports rockets with a single powered stage.\n"
+            "Stages that separate after the motor burnout are fine."
+        )
+        logger.error(message)
+        raise ValueError(message)
 
 
 @click.group()
@@ -99,6 +111,8 @@ def ork2json(filepath, output=None, ork_jar=None, encoding="utf-8", verbose=Fals
         In case the .ork file does not contain the simulation data.
     ValueError
         In case the .ork file is not in English.
+    ValueError
+        In case the rocket has more than one powered stage.
     """
     log_level = logging.DEBUG if verbose else logging.WARNING
     logger.setLevel(log_level)
@@ -161,6 +175,8 @@ def ork2json(filepath, output=None, ork_jar=None, encoding="utf-8", verbose=Fals
             )
         logger.error(message)
         raise ValueError(message)
+
+    _refuse_more_than_one_powered_stage(bs)
 
     if not ork_jar:
         ork_jar = select_latest_openrocket_jar(Path.cwd())
