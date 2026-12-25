@@ -765,5 +765,14 @@ class NotebookBuilder:
         if shutil.which("black") is None:
             logger.warning("[NOTEBOOK BUILDER] black not found, skipping formatting")
             return
-        subprocess.run(["black", out_file], check=False)
+        result = subprocess.run(
+            ["black", out_file], check=False, capture_output=True, encoding="utf-8"
+        )
+        # without black[jupyter] the notebook is skipped, but the exit code is 0
+        if result.returncode != 0 or "Skipping .ipynb" in result.stderr:
+            logger.warning(
+                "[NOTEBOOK BUILDER] black failed to format the notebook:\n%s",
+                result.stderr,
+            )
+            return
         logger.info("[NOTEBOOK BUILDER] Black formatting applied to the final notebook")

@@ -1,10 +1,13 @@
 import ast
 import json
+import logging
+import subprocess
 from pathlib import Path
 
 import nbformat
 import pytest
 
+from rocketserializer import nb_builder
 from rocketserializer.nb_builder import NotebookBuilder
 
 EXAMPLE = (
@@ -98,3 +101,27 @@ def test_names_and_paths_are_valid_code(parameters, tmp_path):
         assert (kind, "name", name) in arguments
     thrust_source = str(Path("new's") / "thrust.csv")
     assert ("SolidMotor", "thrust_source", thrust_source) in arguments
+
+
+@pytest.mark.parametrize(
+    "code, stderr, expected",
+    [
+        (0, "1 file reformatted.", "applied"),
+        (0, "Skipping .ipynb files as Jupyter dependencies are not", "failed"),
+        (123, "error: cannot format", "failed"),
+    ],
+)
+def test_result_of_black_is_logged(
+    code, stderr, expected, parameters, tmp_path, monkeypatch, caplog
+):  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    monkeypatch.setattr(nb_builder.shutil, "which", lambda _: "black")
+    monkeypatch.setattr(
+        nb_builder.subprocess,
+        "run",
+        lambda args, **_: subprocess.CompletedProcess(args, code, stderr=stderr),
+    )
+    with caplog.at_level(logging.INFO, logger=nb_builder.logger.name):
+        build_code(parameters, tmp_path)
+    messages = [message for message in caplog.messages if "] black" in message.lower()]
+    assert len(messages) == 1
+    assert expected in messages[0]
