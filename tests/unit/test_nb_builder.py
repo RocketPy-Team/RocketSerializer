@@ -2,6 +2,7 @@ import ast
 import json
 import logging
 import subprocess
+import sys
 from pathlib import Path
 
 import nbformat
@@ -125,3 +126,19 @@ def test_result_of_black_is_logged(
     messages = [message for message in caplog.messages if "] black" in message.lower()]
     assert len(messages) == 1
     assert expected in messages[0]
+
+
+def test_output_of_black_in_another_encoding(parameters, tmp_path, monkeypatch, caplog):
+    run = subprocess.run
+    code = "import sys; sys.stderr.buffer.write(b'reformatted Jo\\xe3o')"
+    monkeypatch.setattr(nb_builder.shutil, "which", lambda _: "black")
+    monkeypatch.setattr(
+        nb_builder.subprocess,
+        "run",
+        lambda _, check, **kwargs: run(
+            [sys.executable, "-c", code], check=check, **kwargs
+        ),
+    )
+    with caplog.at_level(logging.INFO, logger=nb_builder.logger.name):
+        build_code(parameters, tmp_path)
+    assert "Black formatting applied" in caplog.text
