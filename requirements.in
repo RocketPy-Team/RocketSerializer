@@ -2,7 +2,7 @@ bs4
 click>=8.0.0
 lxml
 numpy
-jpype1<1.5
+jpype1>=1.8
 pyyaml
 rocketpy>=1.4.0
 nbformat>=5.2.0
