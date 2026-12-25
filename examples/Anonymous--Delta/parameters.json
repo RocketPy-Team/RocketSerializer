@@ -31,7 +31,7 @@
             0
         ],
         "dry_mass": 0,
-        "grain_density": 2401.238607919904,
+        "grain_density": 1606.5799990366609,
         "grain_initial_height": 1.239,
         "grain_initial_inner_radius": 0.0245,
         "grain_number": 1,
@@ -40,7 +40,7 @@
         "grains_center_of_mass_position": 0,
         "nozzle_position": -0.6195,
         "nozzle_radius": 0.036750000000000005,
-        "position": NaN,
+        "position": 2.6389764674540452,
         "throat_radius": 0.0245,
         "thrust_source": "examples\\Anonymous--Delta\\thrust_source.csv"
     },
@@ -82,19 +82,19 @@
     },
     "rail_buttons": {},
     "rocket": {
-        "center_of_mass_without_propellant": NaN,
+        "center_of_mass_without_propellant": 1.942,
         "coordinate_system_orientation": "nose_to_tail",
         "drag_curve": "examples\\Anonymous--Delta\\drag_curve.csv",
         "inertia": [
-            NaN,
-            NaN,
-            NaN
+            21.078,
+            21.078,
+            0.056
         ],
-        "mass": 0.403,
+        "mass": 21.996,
         "radius": 0.0575
     },
     "stored_results": {
-        "burnout_stability_margin": 3.913,
+        "burnout_stability_margin": 5.835,
         "flight_time": 697.53,
         "ground_hit_velocity": 2.255,
         "launch_rod_velocity": 55.806,
@@ -109,7 +109,7 @@
     },
     "tails": {
         "0": {
-            "bottom_radius": "auto 0.025",
+            "bottom_radius": 0.0125,
             "length": 0.0698,
             "name": "Nose tip",
             "position": 0.005,

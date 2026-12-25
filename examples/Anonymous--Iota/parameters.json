@@ -49,6 +49,7 @@
         "kind": "lvhaack",
         "length": 0.4,
         "name": "Nose cone",
+        "noseShapeParameter": 0.3333333333333333,
         "position": 0.0
     },
     "parachutes": {

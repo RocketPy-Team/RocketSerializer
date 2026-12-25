@@ -31,7 +31,7 @@
             0
         ],
         "dry_mass": 0,
-        "grain_density": 1202.7971321820446,
+        "grain_density": 1494.833495965709,
         "grain_initial_height": 0.621,
         "grain_initial_inner_radius": 0.01875,
         "grain_number": 1,
@@ -40,7 +40,7 @@
         "grains_center_of_mass_position": 0,
         "nozzle_position": -0.3105,
         "nozzle_radius": 0.028124999999999997,
-        "position": 3.079819999999998,
+        "position": 3.080476072821845,
         "throat_radius": 0.01875,
         "thrust_source": "examples\\NDRT--Rocket--2020\\thrust_source.csv"
     },
@@ -73,29 +73,29 @@
     },
     "rail_buttons": {},
     "rocket": {
-        "center_of_mass_without_propellant": 1.7041,
+        "center_of_mass_without_propellant": 1.7066,
         "coordinate_system_orientation": "nose_to_tail",
         "drag_curve": "examples\\NDRT--Rocket--2020\\drag_curve.csv",
         "inertia": [
-            18.411,
-            18.411,
-            0.15089
+            18.484,
+            18.484,
+            0.15092
         ],
-        "mass": 20.735,
+        "mass": 20.773,
         "radius": 0.1016
     },
     "stored_results": {
-        "burnout_stability_margin": 3.7288,
+        "burnout_stability_margin": 3.6263,
         "flight_time": 86.725,
         "ground_hit_velocity": 4.7426,
         "launch_rod_velocity": 17.993,
         "max_acceleration": 67.386,
         "max_altitude": 1085.9,
         "max_mach": 0.42789,
-        "max_stability_margin": 3.7685,
-        "max_thrust": 1785.0,
+        "max_stability_margin": 3.6939,
+        "max_thrust": 1750.0,
         "max_velocity": 145.01,
-        "min_stability_margin": 1.2489,
+        "min_stability_margin": 1.8666,
         "time_to_apogee": 15.761
     },
     "tails": {

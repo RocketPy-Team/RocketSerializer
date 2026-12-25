@@ -49,6 +49,7 @@
         "kind": "Von Karman",
         "length": 0.274169,
         "name": "Ogiva",
+        "noseShapeParameter": 0.0,
         "position": 0.0
     },
     "parachutes": {
@@ -92,7 +93,7 @@
         "max_stability_margin": 3.2714,
         "max_thrust": 1067.7,
         "max_velocity": 125.47,
-        "min_stability_margin": 0.0,
+        "min_stability_margin": -0.66014,
         "time_to_apogee": 14.65
     },
     "tails": {},

@@ -76,13 +76,17 @@
         "radius": 0.025
     },
     "stored_results": {
+        "burnout_stability_margin": 2.525,
         "flight_time": 25.121,
         "ground_hit_velocity": 61.047,
         "launch_rod_velocity": 20.107,
         "max_acceleration": 218.701,
         "max_altitude": 662.045,
         "max_mach": 0.536,
+        "max_stability_margin": 2.579,
+        "max_thrust": 115.509,
         "max_velocity": 181.876,
+        "min_stability_margin": 1.196,
         "time_to_apogee": 9.735
     },
     "tails": {

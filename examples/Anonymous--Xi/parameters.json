@@ -54,8 +54,8 @@
     "parachutes": {
         "0": {
             "area": 0.44178646691106466,
-            "cd": 1.0,
-            "cds": 0.44178646691106466,
+            "cd": 0.75,
+            "cds": 0.3313398501832985,
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",

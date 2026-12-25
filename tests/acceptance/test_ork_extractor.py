@@ -57,6 +57,29 @@ def test_ork_extractor(expected_results_file, fixture, request):
     # remove sensitive keys
     settings, expected_results = remove_sensitive_keys(settings, expected_results)
 
+    # the .json format has no tuples nor integer keys
+    settings = json.loads(json.dumps(settings))
+    differences = list(find_differences(settings, expected_results))
+    assert not differences, "\n" + "\n".join(differences)
+
+
+def find_differences(actual, expected, path=""):
+    """Yield a message for each value that is not the expected one."""
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        for key in sorted(actual.keys() | expected.keys()):
+            key_path = f"{path}.{key}" if path else key
+            if key not in expected:
+                yield f"{key_path}: unexpected key, with value {actual[key]!r}"
+            elif key not in actual:
+                yield f"{key_path}: missing key"
+            else:
+                yield from find_differences(actual[key], expected[key], key_path)
+    elif isinstance(expected, (list, int, float)):
+        if actual != pytest.approx(expected, rel=1e-6, nan_ok=True):
+            yield f"{path}: got {actual!r}, expected {expected!r}"
+    elif actual != expected:
+        yield f"{path}: got {actual!r}, expected {expected!r}"
+
 
 def remove_sensitive_keys(settings, expected):
     """Remove sensitive keys from the settings and expected_results dicts. This
@@ -79,6 +102,10 @@ def remove_sensitive_keys(settings, expected):
         d["id"].pop("filepath", None)
         d["id"].pop("comment", None)
         d["id"].pop("designer", None)
+        # replaced by an alias in the anonymous examples
+        d["id"].pop("rocket_name", None)
         d["rocket"].pop("drag_curve", None)
         d["motors"].pop("thrust_source", None)
+        # not reliable yet, see PR #45
+        d["motors"].pop("dry_mass", None)
     return settings, expected

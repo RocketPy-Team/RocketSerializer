@@ -49,13 +49,14 @@
         "kind": "lvhaack",
         "length": 0.508,
         "name": "Nose Cone",
+        "noseShapeParameter": 0.333,
         "position": 0.0
     },
     "parachutes": {
         "0": {
             "area": 1.1309733552923256,
-            "cd": 1.0,
-            "cds": 1.1309733552923256,
+            "cd": 0.75,
+            "cds": 0.8482300164692442,
             "deploy_altitude": null,
             "deploy_delay": 0.0,
             "deploy_event": "apogee",
@@ -63,8 +64,8 @@
         },
         "1": {
             "area": 19.634954084936208,
-            "cd": 1.0,
-            "cds": 19.634954084936208,
+            "cd": 0.75,
+            "cds": 14.726215563702155,
             "deploy_altitude": 400.0,
             "deploy_delay": 0.0,
             "deploy_event": "altitude",
