@@ -139,7 +139,7 @@ class NotebookBuilder:
 
         # define the motor
         text = "motor = SolidMotor(\n"
-        text += f"    thrust_source='{thrust_source}',\n"
+        text += f"    thrust_source={thrust_source!r},\n"
         text += f"    dry_mass={self.parameters['motors']['dry_mass']},\n"
         text += (
             "    center_of_dry_mass_position="
@@ -212,8 +212,8 @@ class NotebookBuilder:
         text += f"    radius={self.parameters['rocket']['radius']},\n"
         text += f"    mass={self.parameters['rocket']['mass']},\n"
         text += f"    inertia={inertia_string},\n"
-        text += f"    power_off_drag='{drag_curve}',\n"
-        text += f"    power_on_drag='{drag_curve}',\n"
+        text += f"    power_off_drag={drag_curve!r},\n"
+        text += f"    power_on_drag={drag_curve!r},\n"
         text += (
             "    center_of_mass_without_motor="
             + f"{self.parameters['rocket']['center_of_mass_without_propellant']},\n"
@@ -313,9 +313,7 @@ class NotebookBuilder:
         text += f"    kind='{self.parameters['nosecones']['kind']}',\n"
         text += f"    base_radius={self.parameters['rocket']['radius']},\n"
         text += f"    rocket_radius={self.parameters['rocket']['radius']},\n"
-        text += (
-            f"    name='{self.parameters['nosecones']['length']}',\n"  # TODO: fix this
-        )
+        text += f"    name={self.parameters['nosecones']['name']!r},\n"
         text += ")\n"
         nb["cells"].append(nbf.v4.new_code_cell(text))
 
@@ -359,7 +357,7 @@ class NotebookBuilder:
                 text += f"    sweep_length= {sweep_length},\n"
                 text += f"    sweep_angle= {sweep_angle},\n"
                 text += f"    rocket_radius={radius},\n"
-                text += f"    name='{name}',\n"
+                text += f"    name={name!r},\n"
                 text += ")\n\n"
                 nb["cells"].append(nbf.v4.new_code_cell(text))
             logger.info("[NOTEBOOK BUILDER] Trapezoidal fins created.")
@@ -388,7 +386,7 @@ class NotebookBuilder:
                 text += f"    span={span},\n"
                 text += f"    rocket_radius={rocket_radius},\n"
                 text += f"    cant_angle={cant_angle},\n"
-                text += f"    name='{name}',\n"
+                text += f"    name={name!r},\n"
                 text += ")\n\n"
                 nb["cells"].append(nbf.v4.new_code_cell(text))
             logger.info("[NOTEBOOK BUILDER] Elliptical fins created.")
@@ -430,7 +428,7 @@ class NotebookBuilder:
             text += f"    bottom_radius={bottom_radius},\n"
             text += f"    length={length},\n"
             text += f"    rocket_radius={rocket_radius},\n"
-            text += f"    name='{name}',\n"
+            text += f"    name={name!r},\n"
             text += ")\n"
             nb["cells"].append(nbf.v4.new_code_cell(text))
 

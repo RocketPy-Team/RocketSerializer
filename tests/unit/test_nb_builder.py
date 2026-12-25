@@ -1,3 +1,4 @@
+import ast
 import json
 from pathlib import Path
 
@@ -72,3 +73,28 @@ def test_parachute_that_never_deploys_is_skipped(event, parameters, tmp_path):
     )
     assert not chute
     assert any(event in cell and "was not added" in cell for cell in cells)
+
+
+def test_names_and_paths_are_valid_code(parameters, tmp_path):
+    name = 'Team\'s \\new "rocket"'
+    parameters["nosecones"]["name"] = name
+    parameters["motors"]["thrust_source"] = str(tmp_path / "new's" / "thrust.csv")
+    for section in ["trapezoidal_fins", "tails", "parachutes"]:
+        for component in parameters[section].values():
+            component["name"] = name
+
+    cells = build_code(parameters, tmp_path)
+
+    arguments = [
+        (node.func.id, keyword.arg, ast.literal_eval(keyword.value))
+        for cell in cells
+        if not cell.startswith("%")
+        for node in ast.walk(ast.parse(cell))
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        for keyword in node.keywords
+        if keyword.arg in ["name", "thrust_source"]
+    ]
+    for kind in ["NoseCone", "TrapezoidalFins", "Parachute"]:
+        assert (kind, "name", name) in arguments
+    thrust_source = str(Path("new's") / "thrust.csv")
+    assert ("SolidMotor", "thrust_source", thrust_source) in arguments
