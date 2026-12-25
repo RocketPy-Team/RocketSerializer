@@ -181,7 +181,6 @@ def __get_motor_mass(datapoints, data_labels):
             for datapoint in datapoints
         ]
         motor_dry_mass = min(prop_mass_vector)
-        logger.info("The motor dry mass is %.3f kg.", motor_dry_mass)
     elif "Motor mass" in data_labels:
         motor_mass = np.array(
             [
@@ -192,7 +191,6 @@ def __get_motor_mass(datapoints, data_labels):
         motor_dry_mass = min(motor_mass)
         prop_mass_vector = motor_mass - motor_dry_mass
         prop_mass_vector = list(prop_mass_vector)
-        logger.info("The motor dry mass is %.3f kg.", motor_dry_mass)
     else:
         raise ValueError(
             "Neither 'Propellant mass' nor 'Motor mass' found in data_labels."
@@ -207,9 +205,5 @@ def __get_motor_mass(datapoints, data_labels):
     # a: to ensure that we are using the propellant mass, without the motor mass.
     #    Also, to ensure the final propellant mass is zero.
 
-    logger.info(
-        "The total propellant mass is %.3f kg. The motor dry mass is %.3f kg.",
-        total_propellant_mass,
-        motor_dry_mass,
-    )
+    logger.info("The total propellant mass is %.3f kg.", total_propellant_mass)
     return total_propellant_mass, motor_dry_mass, burnout_position
