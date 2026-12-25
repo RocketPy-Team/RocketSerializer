@@ -1,5 +1,6 @@
 import logging
 import os
+import subprocess
 
 # Configure the logging settings
 logging.basicConfig(
@@ -18,17 +19,12 @@ def destroy_the_bank(file):
     Args:
         file (str): The path to the .ork file.
     """
-    cli = "ork2json"
     output = file[:-4]  # Remove '.ork' extension
-    verbose = True
-
-    command = f"{cli} --filepath {file} --output {output} --verbose {verbose}"
+    command = ["ork2json", "--filepath", file, "--output", output, "--verbose"]
     logger.info(f"Executing command: {command}")
 
     try:
-        import subprocess
-
-        subprocess.run(command, shell=True, check=True)
+        subprocess.run(command, check=True)
         logger.info(f"Execution successful for file: {file}")
     except subprocess.CalledProcessError as e:
         logger.error(f"Error in file: {file}")
