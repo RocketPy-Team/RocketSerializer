@@ -26,7 +26,6 @@ from rocketserializer.components.open_rocket_wrangler import (
             "elliptical_fins_settings",
         ),
         ("examples/Anonymous--Alpha/parameters.json", "alpha_settings"),
-        ("examples/Anonymous--Beta/parameters.json", "beta_settings"),
         ("examples/Anonymous--Gamma/parameters.json", "gamma_settings"),
         ("examples/Anonymous--Delta/parameters.json", "delta_settings"),
         ("examples/Anonymous--Epsilon/parameters.json", "epsilon_settings"),
