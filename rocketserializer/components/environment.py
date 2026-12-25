@@ -34,7 +34,7 @@ def search_environment(bs):
         + "longitude, elevation, wind_average, wind_turbulence, geodetic_method"
     )
     try:
-        base_temperature = float(getattr(bs.find("basetemperature"), "text", "0"))
+        base_temperature = float(bs.find("basetemperature").text)
         logger.info(
             "The base temperature was found in the .ork file. It is %f °C.",
             base_temperature,
@@ -46,7 +46,7 @@ def search_environment(bs):
         )
         base_temperature = None
     try:
-        base_pressure = float(getattr(bs.find("basepressure"), "text", "0"))
+        base_pressure = float(bs.find("basepressure").text)
         logger.info(
             "The base pressure was found in the .ork file. It is %f Pa.",
             base_pressure,
