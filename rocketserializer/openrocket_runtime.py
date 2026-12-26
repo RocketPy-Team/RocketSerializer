@@ -3,6 +3,7 @@ import os
 import re
 from pathlib import Path
 
+import click
 import jpype
 import jpype.imports
 import orhelper
@@ -142,6 +143,41 @@ def ensure_java_compatibility(jar_path: Path):
     )
 
 
+def _java_error(jar_path: Path, found: str):
+    required = _minimum_java_required(jar_path)
+    return click.ClickException(
+        f"{jar_path.name} needs Java {required} or newer, but {found}. Install "
+        "Java 17 and set the JAVA_HOME environment variable to its folder."
+    )
+
+
+def _start_jvm(jar_path: Path):
+    """Start the JVM and check that it is new enough for the jar.
+
+    Raises
+    ------
+    click.ClickException
+        If Java is not installed, does not start or is too old for the jar.
+    """
+    try:
+        jvm_path = jpype.getDefaultJVMPath()
+    except (jpype.JVMNotFoundException, jpype.JVMNotSupportedException) as e:
+        raise _java_error(jar_path, "no usable Java was found") from e
+
+    logger.info(
+        "Starting JVM from '%s' with OpenRocket '%s'", jvm_path, jar_path.as_posix()
+    )
+    try:
+        jpype.startJVM(jvm_path, "-ea", f"-Djava.class.path={jar_path.as_posix()}")
+    except (RuntimeError, OSError) as e:
+        reason = "is too old" if "too old" in str(e) else f"did not start: {e}"
+        raise _java_error(jar_path, f"'{jvm_path}' {reason}") from e
+
+    major = jpype.getJVMVersion()[0]
+    if major < _minimum_java_required(jar_path):
+        raise _java_error(jar_path, f"'{jvm_path}' is Java {major}")
+
+
 class OpenRocketSession(orhelper.OpenRocketInstance):
     def __init__(self, jar_path, log_level="OFF"):
         self.jar_path = Path(jar_path)
@@ -184,13 +220,6 @@ class OpenRocketSession(orhelper.OpenRocketInstance):
         # before starting JVM
         ensure_java_compatibility(Path(self.jar_path))
 
-        jvm_path = jpype.getDefaultJVMPath()
-        logger.info(
-            "Starting JVM from '%s' with OpenRocket '%s'",
-            jvm_path,
-            self.jar_path.as_posix(),
-        )
-
         if jpype.isJVMStarted():
             logger.warning(
                 "JVM is already running; skipping startJVM. "
@@ -198,11 +227,7 @@ class OpenRocketSession(orhelper.OpenRocketInstance):
                 self.jar_path.as_posix(),
             )
         else:
-            jpype.startJVM(
-                jvm_path,
-                "-ea",
-                f"-Djava.class.path={self.jar_path.as_posix()}",
-            )
+            _start_jvm(self.jar_path)
 
         self.openrocket_core, self.openrocket_swing = self._resolve_packages()
         self.openrocket = self.openrocket_core  # for legacy orhelper versions
