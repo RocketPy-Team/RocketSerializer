@@ -37,7 +37,15 @@ def fixture_fake_jvm(monkeypatch):
         ({"version": (11, 0, 2)}, "is Java 11"),
         ({"start_error": RuntimeError("Java version too old")}, "is too old."),
         ({"start_error": OSError("bad file")}, "did not start: bad file"),
-        ({"path_error": jpype.JVMNotFoundException()}, "no usable Java was found"),
+        ({"path_error": jpype.JVMNotFoundException()}, "no usable Java was found."),
+        (
+            {"path_error": jpype.JVMNotSupportedException("JVM is 32 bit.")},
+            "no usable Java was found (JVM is 32 bit).",
+        ),
+        (
+            {"path_error": FileNotFoundError("no jvm.dll")},
+            "no usable Java was found (no jvm.dll).",
+        ),
     ],
 )
 def test_unusable_java_says_which_version_is_needed(fake_jvm, jvm, reason):

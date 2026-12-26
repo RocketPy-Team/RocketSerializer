@@ -170,8 +170,11 @@ def _start_jvm(jar_path: Path):
     """
     try:
         jvm_path = jpype.getDefaultJVMPath()
-    except (jpype.JVMNotFoundException, jpype.JVMNotSupportedException) as e:
+    except jpype.JVMNotFoundException as e:
         raise _java_error(jar_path, "no usable Java was found") from e
+    except (jpype.JVMNotSupportedException, OSError) as e:
+        reason = str(e).rstrip(".")
+        raise _java_error(jar_path, f"no usable Java was found ({reason})") from e
 
     logger.info(
         "Starting JVM from '%s' with OpenRocket '%s'", jvm_path, jar_path.as_posix()
