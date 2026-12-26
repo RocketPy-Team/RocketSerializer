@@ -143,12 +143,21 @@ def ensure_java_compatibility(jar_path: Path):
     )
 
 
-def _java_error(jar_path: Path, found: str):
+def _java_error(jar_path: Path, found: str, restart: bool = False):
     required = _minimum_java_required(jar_path)
+    advice = "Install Java 17 and set the JAVA_HOME environment variable to its folder"
+    if restart:
+        advice += ", then restart Python"
     return click.ClickException(
-        f"{jar_path.name} needs Java {required} or newer, but {found}. Install "
-        "Java 17 and set the JAVA_HOME environment variable to its folder."
+        f"{jar_path.name} needs Java {required} or newer, but {found}. {advice}."
     )
+
+
+def _check_java_version(jar_path: Path, jvm: str, restart: bool = False):
+    """Raise a click.ClickException if the running JVM is too old for the jar."""
+    major = jpype.getJVMVersion()[0]
+    if major < _minimum_java_required(jar_path):
+        raise _java_error(jar_path, f"{jvm} is Java {major}", restart)
 
 
 def _start_jvm(jar_path: Path):
@@ -173,9 +182,7 @@ def _start_jvm(jar_path: Path):
         reason = "is too old" if "too old" in str(e) else f"did not start: {e}"
         raise _java_error(jar_path, f"'{jvm_path}' {reason}") from e
 
-    major = jpype.getJVMVersion()[0]
-    if major < _minimum_java_required(jar_path):
-        raise _java_error(jar_path, f"'{jvm_path}' is Java {major}")
+    _check_java_version(jar_path, f"'{jvm_path}'")
 
 
 class OpenRocketSession(orhelper.OpenRocketInstance):
@@ -225,6 +232,10 @@ class OpenRocketSession(orhelper.OpenRocketInstance):
                 "JVM is already running; skipping startJVM. "
                 "Ensure the active JVM has '%s' on its classpath.",
                 self.jar_path.as_posix(),
+            )
+            # A JVM cannot be replaced, so a new Java needs a new Python process
+            _check_java_version(
+                self.jar_path, "the JVM already running in this process", restart=True
             )
         else:
             _start_jvm(self.jar_path)
