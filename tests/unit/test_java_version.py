@@ -1,3 +1,4 @@
+import zipfile
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -95,6 +96,43 @@ def test_running_jvm_that_is_too_old_asks_to_restart_python(
 
     assert "is Java 11" in error.value.message
     assert "restart Python" in error.value.message
+
+
+def renamed_jar(folder, version):
+    """Creates an OpenRocket.jar that only says its version inside, if at all."""
+    jar = folder / "OpenRocket.jar"
+    with zipfile.ZipFile(jar, "w") as file:
+        if version:
+            file.writestr("build.properties", f"# Build\nbuild.version={version}\n")
+    return jar
+
+
+def test_jar_without_version_in_its_name_says_which_java_it_needs(fake_jvm, tmp_path):
+    fake_jvm(version=(11, 0, 2))
+
+    with pytest.raises(click.ClickException) as error:
+        # pylint: disable-next=protected-access
+        openrocket_runtime._start_jvm(renamed_jar(tmp_path, "23.09"))
+
+    assert "OpenRocket.jar needs Java 17 or newer" in error.value.message
+
+
+@pytest.mark.parametrize("version", ["22.02", None])
+def test_older_or_unknown_jar_without_version_in_its_name_is_accepted(
+    fake_jvm, tmp_path, version
+):
+    fake_jvm(version=(11, 0, 2))
+
+    # pylint: disable-next=protected-access
+    openrocket_runtime._start_jvm(renamed_jar(tmp_path, version))
+
+
+def test_latest_jar_is_chosen_by_the_version_inside_when_the_name_has_none(tmp_path):
+    newest = renamed_jar(tmp_path, "23.09")
+    (tmp_path / "OpenRocket-22.02.jar").touch()
+    (tmp_path / "OpenRocket-broken.jar").touch()  # not a zip, so of unknown version
+
+    assert openrocket_runtime.select_latest_openrocket_jar(tmp_path) == newest
 
 
 @pytest.mark.parametrize(

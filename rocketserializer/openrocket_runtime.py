@@ -1,6 +1,7 @@
 import logging
 import os
 import re
+import zipfile
 from pathlib import Path
 
 import click
@@ -11,8 +12,24 @@ import orhelper
 logger = logging.getLogger(__name__)
 
 
+def _build_properties(jar_path: Path):
+    """Return the text of the jar's build.properties, or "" if it cannot be read."""
+    try:
+        with zipfile.ZipFile(jar_path) as jar:
+            return jar.read("build.properties").decode("latin-1")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return ""
+
+
 def _jar_version_tuple(jar_path: Path):
     match = re.search(r"OpenRocket[-_]?(\d+(?:\.\d+)*)", jar_path.name, re.IGNORECASE)
+    if not match:
+        # A renamed jar still says its version inside
+        match = re.search(
+            r"^\s*build\.version\s*=\s*(\d+(?:\.\d+)*)",
+            _build_properties(jar_path),
+            re.MULTILINE,
+        )
     if not match:
         return (0,)
 

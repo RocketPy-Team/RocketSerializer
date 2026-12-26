@@ -39,7 +39,8 @@ than hard-coding a namespace anywhere else.
 `ensure_java_compatibility(jar_path)` picks the minimum Java: OpenRocket 23+ → Java 17,
 else Java 11 (the minimum of JPype). On Windows it auto-discovers a JDK under `C:/Program Files/Java` (and Adoptium
 / AdoptOpenJDK) and sets `JAVA_HOME`/`PATH`. On other OSes it only warns — the user must
-provide a compatible JVM. Jar version is parsed from the filename by `_jar_version_tuple`.
+provide a compatible JVM. `_jar_version_tuple` parses the jar
+version from the filename, or from the jar's `build.properties` when the name has none.
 
 ## Traversing the component tree
 `open_rocket_wrangler.py` helpers: `is_sub_component(ork)` (depth > 1 from root),
