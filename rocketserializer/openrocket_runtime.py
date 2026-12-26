@@ -149,7 +149,8 @@ def _java_error(jar_path: Path, found: str, restart: bool = False):
     if restart:
         advice += ", then restart Python"
     return click.ClickException(
-        f"{jar_path.name} needs Java {required} or newer, but {found}. {advice}."
+        f"[ork2json] {jar_path.name} needs Java {required} or newer, but {found}. "
+        f"{advice}."
     )
 
 
@@ -184,7 +185,9 @@ def _start_jvm(jar_path: Path):
     except (RuntimeError, OSError) as e:
         if "too old" in str(e) or "older than" in str(e):
             raise _java_error(jar_path, f"'{jvm_path}' is too old") from e
-        raise click.ClickException(f"Java at '{jvm_path}' did not start: {e}") from e
+        raise click.ClickException(
+            f"[ork2json] Java at '{jvm_path}' did not start: {e}"
+        ) from e
 
     _check_java_version(jar_path, f"'{jvm_path}'")
 

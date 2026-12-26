@@ -57,8 +57,9 @@ def test_unusable_java_says_which_version_is_needed(fake_jvm, jvm, reason):
     with pytest.raises(click.ClickException) as error:
         openrocket_runtime._start_jvm(JAR)  # pylint: disable=protected-access
 
-    assert "OpenRocket-23.09.jar needs Java 17 or newer" in error.value.message
-    assert reason in error.value.message
+    message = error.value.message
+    assert message.startswith("[ork2json] OpenRocket-23.09.jar needs Java 17 or newer")
+    assert reason in message
 
 
 def test_start_failure_for_another_reason_does_not_blame_the_version(fake_jvm):
@@ -67,8 +68,9 @@ def test_start_failure_for_another_reason_does_not_blame_the_version(fake_jvm):
     with pytest.raises(click.ClickException) as error:
         openrocket_runtime._start_jvm(JAR)  # pylint: disable=protected-access
 
-    assert "did not start: JVM cannot be restarted" in error.value.message
-    assert "Java 17" not in error.value.message
+    assert error.value.message == (
+        "[ork2json] Java at 'jvm.dll' did not start: JVM cannot be restarted"
+    )
 
 
 def test_running_jvm_that_is_too_old_asks_to_restart_python(
