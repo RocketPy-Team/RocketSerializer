@@ -1,3 +1,4 @@
+from contextlib import ExitStack
 from pathlib import Path
 
 import click
@@ -47,6 +48,30 @@ def test_unusable_java_says_which_version_is_needed(fake_jvm, jvm, reason):
 
     assert "OpenRocket-23.09.jar needs Java 17 or newer" in error.value.message
     assert reason in error.value.message
+
+
+def test_running_jvm_that_is_too_old_asks_to_restart_python(
+    fake_jvm, monkeypatch, tmp_path
+):
+    jar = tmp_path / "OpenRocket-23.09.jar"
+    jar.touch()
+    fake_jvm(version=(11, 0, 2))
+    monkeypatch.setattr(jpype, "isJVMStarted", lambda: True)
+    monkeypatch.setattr(openrocket_runtime, "ensure_java_compatibility", lambda _: None)
+    # Keeps the test from opening a second session if the check is skipped
+    monkeypatch.setattr(
+        openrocket_runtime.OpenRocketSession,
+        "_resolve_packages",
+        lambda _: pytest.fail("the Java version of the running JVM was not checked"),
+    )
+
+    session = openrocket_runtime.OpenRocketSession(jar)
+
+    with pytest.raises(click.ClickException) as error:
+        ExitStack().enter_context(session)
+
+    assert "is Java 11" in error.value.message
+    assert "restart Python" in error.value.message
 
 
 @pytest.mark.parametrize(
