@@ -541,6 +541,8 @@ class NotebookBuilder:
         text += f"    heading={self.parameters['flight']['heading']},\n"
         text += "    terminate_on_apogee=False,\n"
         text += "    max_time=600,\n"
+        # A longer step can go from above a parachute trigger to the ground
+        text += "    max_time_step=1,\n"
         text += ")"
         nb["cells"].append(nbf.v4.new_code_cell(text))
 
