@@ -182,8 +182,9 @@ def _start_jvm(jar_path: Path):
     try:
         jpype.startJVM(jvm_path, "-ea", f"-Djava.class.path={jar_path.as_posix()}")
     except (RuntimeError, OSError) as e:
-        reason = "is too old" if "too old" in str(e) else f"did not start: {e}"
-        raise _java_error(jar_path, f"'{jvm_path}' {reason}") from e
+        if "too old" in str(e) or "older than" in str(e):
+            raise _java_error(jar_path, f"'{jvm_path}' is too old") from e
+        raise click.ClickException(f"Java at '{jvm_path}' did not start: {e}") from e
 
     _check_java_version(jar_path, f"'{jvm_path}'")
 
