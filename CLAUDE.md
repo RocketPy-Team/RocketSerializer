@@ -33,7 +33,7 @@ ork2notebook --filepath "examples/NDRT--Rocket--2020/rocket.ork"
 
 CI mirrors these in `.github/workflows/`: `linters.yml` runs `ruff format --check`,
 `ruff check`, and `pylint`; `test-pytest.yaml` runs pytest on Ubuntu + Windows,
-Python 3.11 to 3.15, with Java 17 (Temurin).
+Python 3.11 and 3.15, with Java 17 (Temurin).
 
 ## Runtime prerequisites (non-obvious)
 
