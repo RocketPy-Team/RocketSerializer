@@ -60,6 +60,12 @@ def test_parachute_delay_is_the_lag(settings, trigger, parameters, tmp_path):
     assert '"rocketpy<=2.0"' in cells[0]
 
 
+def test_flight_step_is_short_enough_for_parachute_triggers(parameters, tmp_path):
+    cells = build_code(parameters, tmp_path)
+    flight = next(cell for cell in cells if cell.startswith("flight = Flight("))
+    assert "max_time_step=1," in flight
+
+
 @pytest.mark.parametrize("event", ["launch", "ejection", "lowerstageseparation"])
 def test_parachute_deployed_by_time(event, parameters, tmp_path):
     cells, chute = build_parachute(
