@@ -36,7 +36,10 @@ def fixture_fake_jvm(monkeypatch):
     [
         ({"version": (11, 0, 2)}, "is Java 11"),
         ({"start_error": RuntimeError("Java version too old")}, "is too old."),
-        ({"start_error": OSError("bad file")}, "did not start: bad file"),
+        (
+            {"start_error": RuntimeError("jvm.dll is older than required Java 11")},
+            "is too old.",
+        ),
         ({"path_error": jpype.JVMNotFoundException()}, "no usable Java was found."),
         (
             {"path_error": jpype.JVMNotSupportedException("JVM is 32 bit.")},
@@ -56,6 +59,16 @@ def test_unusable_java_says_which_version_is_needed(fake_jvm, jvm, reason):
 
     assert "OpenRocket-23.09.jar needs Java 17 or newer" in error.value.message
     assert reason in error.value.message
+
+
+def test_start_failure_for_another_reason_does_not_blame_the_version(fake_jvm):
+    fake_jvm(start_error=OSError("JVM cannot be restarted"))
+
+    with pytest.raises(click.ClickException) as error:
+        openrocket_runtime._start_jvm(JAR)  # pylint: disable=protected-access
+
+    assert "did not start: JVM cannot be restarted" in error.value.message
+    assert "Java 17" not in error.value.message
 
 
 def test_running_jvm_that_is_too_old_asks_to_restart_python(
