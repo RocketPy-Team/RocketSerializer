@@ -1,8 +1,10 @@
 import logging
 import os
 import re
+import zipfile
 from pathlib import Path
 
+import click
 import jpype
 import jpype.imports
 import orhelper
@@ -10,8 +12,24 @@ import orhelper
 logger = logging.getLogger(__name__)
 
 
+def _build_properties(jar_path: Path):
+    """Return the text of the jar's build.properties, or "" if it cannot be read."""
+    try:
+        with zipfile.ZipFile(jar_path) as jar:
+            return jar.read("build.properties").decode("latin-1")
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return ""
+
+
 def _jar_version_tuple(jar_path: Path):
     match = re.search(r"OpenRocket[-_]?(\d+(?:\.\d+)*)", jar_path.name, re.IGNORECASE)
+    if not match:
+        # A renamed jar still says its version inside
+        match = re.search(
+            r"^\s*build\.version\s*=\s*(\d+(?:\.\d+)*)",
+            _build_properties(jar_path),
+            re.MULTILINE,
+        )
     if not match:
         return (0,)
 
@@ -142,6 +160,55 @@ def ensure_java_compatibility(jar_path: Path):
     )
 
 
+def _java_error(jar_path: Path, found: str, restart: bool = False):
+    required = _minimum_java_required(jar_path)
+    advice = "Install Java 17 and set the JAVA_HOME environment variable to its folder"
+    if restart:
+        advice += ", then restart Python"
+    return click.ClickException(
+        f"[ork2json] {jar_path.name} needs Java {required} or newer, but {found}. "
+        f"{advice}."
+    )
+
+
+def _check_java_version(jar_path: Path, jvm: str, restart: bool = False):
+    """Raise a click.ClickException if the running JVM is too old for the jar."""
+    major = jpype.getJVMVersion()[0]
+    if major < _minimum_java_required(jar_path):
+        raise _java_error(jar_path, f"{jvm} is Java {major}", restart)
+
+
+def _start_jvm(jar_path: Path):
+    """Start the JVM and check that it is new enough for the jar.
+
+    Raises
+    ------
+    click.ClickException
+        If Java is not installed, does not start or is too old for the jar.
+    """
+    try:
+        jvm_path = jpype.getDefaultJVMPath()
+    except jpype.JVMNotFoundException as e:
+        raise _java_error(jar_path, "no usable Java was found") from e
+    except (jpype.JVMNotSupportedException, OSError) as e:
+        reason = str(e).rstrip(".")
+        raise _java_error(jar_path, f"no usable Java was found ({reason})") from e
+
+    logger.info(
+        "Starting JVM from '%s' with OpenRocket '%s'", jvm_path, jar_path.as_posix()
+    )
+    try:
+        jpype.startJVM(jvm_path, "-ea", f"-Djava.class.path={jar_path.as_posix()}")
+    except (RuntimeError, OSError) as e:
+        if "too old" in str(e) or "older than" in str(e):
+            raise _java_error(jar_path, f"'{jvm_path}' is too old") from e
+        raise click.ClickException(
+            f"[ork2json] Java at '{jvm_path}' did not start: {e}"
+        ) from e
+
+    _check_java_version(jar_path, f"'{jvm_path}'")
+
+
 class OpenRocketSession(orhelper.OpenRocketInstance):
     def __init__(self, jar_path, log_level="OFF"):
         self.jar_path = Path(jar_path)
@@ -184,25 +251,18 @@ class OpenRocketSession(orhelper.OpenRocketInstance):
         # before starting JVM
         ensure_java_compatibility(Path(self.jar_path))
 
-        jvm_path = jpype.getDefaultJVMPath()
-        logger.info(
-            "Starting JVM from '%s' with OpenRocket '%s'",
-            jvm_path,
-            self.jar_path.as_posix(),
-        )
-
         if jpype.isJVMStarted():
             logger.warning(
                 "JVM is already running; skipping startJVM. "
                 "Ensure the active JVM has '%s' on its classpath.",
                 self.jar_path.as_posix(),
             )
-        else:
-            jpype.startJVM(
-                jvm_path,
-                "-ea",
-                f"-Djava.class.path={self.jar_path.as_posix()}",
+            # A JVM cannot be replaced, so a new Java needs a new Python process
+            _check_java_version(
+                self.jar_path, "the JVM already running in this process", restart=True
             )
+        else:
+            _start_jvm(self.jar_path)
 
         self.openrocket_core, self.openrocket_swing = self._resolve_packages()
         self.openrocket = self.openrocket_core  # for legacy orhelper versions
