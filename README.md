@@ -37,7 +37,7 @@ pip install rocketserializer
 
 ### Python
 
-Use Python 3.11 or newer. The tests run on Python 3.11 to 3.15.
+Use Python 3.11 or newer. The tests run on Python 3.11 and 3.15.
 
 ### Java
 
